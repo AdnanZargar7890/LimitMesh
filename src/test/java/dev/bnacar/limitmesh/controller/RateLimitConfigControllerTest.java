@@ -1,5 +1,6 @@
 package dev.bnacar.limitmesh.controller;
 
+import dev.bnacar.limitmesh.models.DefaultConfigRequest;
 import dev.bnacar.limitmesh.ratelimit.ConfigurationResolver;
 import dev.bnacar.limitmesh.ratelimit.RateLimiterConfiguration;
 import dev.bnacar.limitmesh.ratelimit.RateLimiterService;
@@ -63,7 +64,7 @@ public class RateLimitConfigControllerTest {
 
     @Test
     void test_shouldUpdateDefaultConfiguration() throws Exception {
-        RateLimitConfigController.DefaultConfigRequest request = new RateLimitConfigController.DefaultConfigRequest();
+        DefaultConfigRequest request = new DefaultConfigRequest();
         request.setCapacity(15);
         request.setRefillRate(3);
 
