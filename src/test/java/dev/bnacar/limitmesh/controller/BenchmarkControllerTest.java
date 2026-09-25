@@ -2,7 +2,9 @@ package dev.bnacar.limitmesh.controller;
 
 import dev.bnacar.limitmesh.models.BenchmarkRequest;
 import dev.bnacar.limitmesh.models.BenchmarkResponse;
+import dev.bnacar.limitmesh.config.SecurityConfiguration;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -32,6 +34,18 @@ class BenchmarkControllerTest {
 
     @MockBean
     private RateLimiterService rateLimiterService;
+
+    @MockBean
+    private SecurityConfiguration securityConfiguration;
+
+    @BeforeEach
+    void setUp() {
+        // Mock SecurityConfiguration to avoid NullPointerExceptions
+        SecurityConfiguration.Headers headers = new SecurityConfiguration.Headers();
+        headers.setEnabled(true);
+        when(securityConfiguration.getHeaders()).thenReturn(headers);
+        when(securityConfiguration.getMaxRequestSize()).thenReturn("1MB");
+    }
 
     @Test
     void testBenchmarkHealthEndpoint() throws Exception {
