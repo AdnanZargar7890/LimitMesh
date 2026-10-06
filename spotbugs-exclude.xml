@@ -1,53 +1,77 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <FindBugsFilter>
     <!-- Suppress EI_EXPOSE_REP2 warnings for Spring dependency injection constructors -->
+    <!-- These are legitimate uses where Spring manages the lifecycle -->
     <Match>
         <Bug pattern="EI_EXPOSE_REP2"/>
         <Or>
-            <!-- Spring Services with @Autowired constructors -->
-            <Class name="dev.bnacar.limitmesh.security.ApiKeyService"/>
-            <Class name="dev.bnacar.limitmesh.security.IpSecurityService"/>
-            <Class name="dev.bnacar.limitmesh.security.SecurityFilter"/>
-            <Class name="dev.bnacar.limitmesh.ratelimit.RateLimiterService"/>
-            <Class name="dev.bnacar.limitmesh.ratelimit.RedisRateLimiterBackend"/>
-            <Class name="dev.bnacar.limitmesh.ratelimit.RedisTokenBucket"/>
-            <!-- Spring Configuration classes -->
-            <Class name="dev.bnacar.limitmesh.config.FilterConfiguration"/>
+            <!-- Spring Services with @Autowired constructors - dependency injection -->
+            <And>
+                <Class name="dev.bnacar.limitmesh.security.ApiKeyService"/>
+                <Method name="&lt;init&gt;"/>
+            </And>
+            <And>
+                <Class name="dev.bnacar.limitmesh.security.IpSecurityService"/>
+                <Method name="&lt;init&gt;"/>
+            </And>
+            <And>
+                <Class name="dev.bnacar.limitmesh.security.SecurityFilter"/>
+                <Method name="&lt;init&gt;"/>
+            </And>
+            <And>
+                <Class name="dev.bnacar.limitmesh.ratelimit.RateLimiterService"/>
+                <Method name="&lt;init&gt;"/>
+            </And>
+            <And>
+                <Class name="dev.bnacar.limitmesh.ratelimit.RedisRateLimiterBackend"/>
+                <Method name="&lt;init&gt;"/>
+            </And>
+            <And>
+                <Class name="dev.bnacar.limitmesh.ratelimit.RedisTokenBucket"/>
+                <Method name="&lt;init&gt;"/>
+            </And>
+            <!-- Spring Configuration classes - dependency injection -->
+            <And>
+                <Class name="dev.bnacar.limitmesh.config.FilterConfiguration"/>
+                <Method name="&lt;init&gt;"/>
+            </And>
             <!-- Spring Controllers with dependency injection -->
-            <Class name="dev.bnacar.limitmesh.controller.AdminController"/>
-            <Class name="dev.bnacar.limitmesh.controller.BenchmarkController"/>
-            <Class name="dev.bnacar.limitmesh.controller.MetricsController"/>
-            <Class name="dev.bnacar.limitmesh.controller.RateLimitConfigController"/>
-            <Class name="dev.bnacar.limitmesh.controller.RateLimitController"/>
+            <And>
+                <Class name="dev.bnacar.limitmesh.controller.AdminController"/>
+                <Method name="&lt;init&gt;"/>
+            </And>
+            <And>
+                <Class name="dev.bnacar.limitmesh.controller.BenchmarkController"/>
+                <Method name="&lt;init&gt;"/>
+            </And>
+            <And>
+                <Class name="dev.bnacar.limitmesh.controller.MetricsController"/>
+                <Method name="&lt;init&gt;"/>
+            </And>
+            <And>
+                <Class name="dev.bnacar.limitmesh.controller.RateLimitConfigController"/>
+                <Method name="&lt;init&gt;"/>
+            </And>
+            <And>
+                <Class name="dev.bnacar.limitmesh.controller.RateLimitController"/>
+                <Method name="&lt;init&gt;"/>
+            </And>
+            <!-- Service classes with dependency injection -->
+            <And>
+                <Class name="dev.bnacar.limitmesh.ratelimit.ConfigurationResolver"/>
+                <Method name="&lt;init&gt;"/>
+            </And>
+            <And>
+                <Class name="dev.bnacar.limitmesh.ratelimit.LimitMeshService"/>
+                <Method name="&lt;init&gt;"/>
+            </And>
         </Or>
     </Match>
     
     <!-- Suppress EI_EXPOSE_REP and EI_EXPOSE_REP2 for Spring Configuration Properties -->
+    <!-- These classes need to work with Spring's property binding mechanism -->
     <Match>
         <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
-        <Or>
-            <Class name="dev.bnacar.limitmesh.config.SecurityConfiguration"/>
-            <Class name="dev.bnacar.limitmesh.ratelimit.RateLimiterConfiguration"/>
-        </Or>
-    </Match>
-    
-    <!-- Suppress EI_EXPOSE_REP and EI_EXPOSE_REP2 for DTO/Response model classes -->
-    <Match>
-        <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
-        <Or>
-            <Class name="dev.bnacar.limitmesh.models.AdminKeysResponse"/>
-            <Class name="dev.bnacar.limitmesh.models.ConfigurationResponse"/>
-            <Class name="dev.bnacar.limitmesh.models.MetricsResponse"/>
-            <Class name="dev.bnacar.limitmesh.models.PerformanceRegressionResult"/>
-        </Or>
-    </Match>
-    
-    <!-- Suppress EI_EXPOSE_REP2 for remaining service classes -->
-    <Match>
-        <Bug pattern="EI_EXPOSE_REP2"/>
-        <Or>
-            <Class name="dev.bnacar.limitmesh.ratelimit.ConfigurationResolver"/>
-            <Class name="dev.bnacar.limitmesh.ratelimit.LimitMeshService"/>
-        </Or>
+        <Class name="dev.bnacar.limitmesh.config.SecurityConfiguration"/>
     </Match>
 </FindBugsFilter>
