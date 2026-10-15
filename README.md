@@ -4,7 +4,7 @@
 
 # 🚀 LimitMesh
 
-**High-performance, Redis-backed token bucket rate limiter for Java applications**
+**High-performance, Redis-backed token bucket rate limiter service with REST API**
 
 [![Java](https://img.shields.io/badge/Java-21-orange.svg)](https://openjdk.java.net/projects/jdk/21/)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5.4-brightgreen.svg)](https://spring.io/projects/spring-boot)
@@ -666,28 +666,6 @@ java -version  # Should show OpenJDK 21.x.x
 - **Test Coverage**: Maintain >80% coverage (currently >85%)
 - **Performance**: Load test critical paths before major changes
 - **Documentation**: Update README and JavaDoc for public APIs
-
----
-
-## 🛣️ Roadmap
-
-### Version 1.1.0 (Q1 2025)
-- [ ] GraphQL API support
-- [ ] WebSocket rate limiting
-- [ ] Advanced algorithms (sliding window, fixed window)
-- [ ] Rate limit policies (hierarchical, cascading)
-
-### Version 1.2.0 (Q2 2025)
-- [ ] Multi-tenancy support
-- [ ] Advanced monitoring dashboard
-- [ ] Rate limit analytics and reporting
-- [ ] Machine learning-based dynamic limits
-
-### Version 2.0.0 (Q3 2025)
-- [ ] gRPC API support
-- [ ] Distributed caching layer
-- [ ] Edge deployment optimizations
-- [ ] Advanced security features
 
 ---
 
