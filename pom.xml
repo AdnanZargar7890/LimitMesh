@@ -10,7 +10,7 @@
     </parent>
     <groupId>dev.bnacar</groupId>
     <artifactId>limitmesh</artifactId>
-    <version>1.0.0</version>
+    <version>1.1.0</version>
     <name>limitmesh</name>
     <description>Production-ready LimitMesh with Redis backend</description>
 
