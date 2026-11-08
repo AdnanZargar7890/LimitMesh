@@ -56,14 +56,39 @@ A production-ready LimitMesh supporting **five algorithms** (Token Bucket, Slidi
 
 > **Note**: The API provides 18 endpoints covering rate limiting, configuration management, administrative operations, performance monitoring, benchmarking, and system metrics.
 
-### 🎨 Interactive Dashboard
-- **[Web Dashboard](examples/web-dashboard/README.md)** - 🆕 Real-time monitoring and management UI
-  - Live metrics and performance visualization
-  - Algorithm comparison and simulation
-  - Configuration management interface
-  - API key management and usage tracking
-  - Load testing suite with analytics
-  - **[Quick Start Guide](examples/web-dashboard/README.md#-quick-start)** - Get started in 5 minutes
+### 🎨 Interactive Web Dashboard
+
+A modern, real-time React-based dashboard for monitoring and managing your LimitMesh.
+
+<div align="center">
+
+**[📖 Full Dashboard Documentation](examples/web-dashboard/README.md)** • **[🚀 Quick Start](examples/web-dashboard/README.md#-quick-start)** • **[🎬 Live Demo](#-dashboard-screenshots)**
+
+
+</div>
+
+**Features:**
+- **📊 Real-time Monitoring** - Live metrics with 5-second updates from backend
+- **🎯 Algorithm Comparison** - Interactive simulation of Token Bucket, Sliding Window, Fixed Window, and Leaky Bucket
+- **📈 Load Testing** - Production-grade benchmarking via backend API
+- **⚙️ Configuration Management** - CRUD operations for global, per-key, and pattern-based limits
+- **🔑 API Key Management** - Active keys tracking with statistics and admin controls
+- **📉 Analytics** - Historical performance trends (demo/preview feature)
+
+**Tech Stack:** React 18 + TypeScript + Vite + Tailwind CSS + shadcn/ui + Recharts
+
+**Quick Start:**
+```bash
+# Terminal 1: Start backend
+./mvnw spring-boot:run
+
+# Terminal 2: Start dashboard
+cd examples/web-dashboard
+npm install && npm run dev
+# Open http://localhost:5173
+```
+
+See **[Dashboard README](examples/web-dashboard/README.md)** for complete setup instructions and architecture details.
 
 ### Usage Examples
 - **[Java/Spring Boot Integration](docs/examples/java-client.md)** - Complete integration example
