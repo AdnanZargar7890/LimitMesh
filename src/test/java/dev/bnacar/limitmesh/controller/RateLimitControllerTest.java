@@ -88,6 +88,11 @@ public class RateLimitControllerTest {
         public dev.bnacar.limitmesh.geo.GeographicRateLimitService geographicRateLimitService() {
             return mock(dev.bnacar.limitmesh.geo.GeographicRateLimitService.class);
         }
+        
+        @Bean
+        public dev.bnacar.limitmesh.adaptive.AdaptiveRateLimitEngine adaptiveRateLimitEngine() {
+            return mock(dev.bnacar.limitmesh.adaptive.AdaptiveRateLimitEngine.class);
+        }
     }
 
     @BeforeEach
