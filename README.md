@@ -124,22 +124,22 @@ See **[Dashboard README](examples/web-dashboard/README.md)** for complete setup 
 
 ```bash
 # Download the latest release
-wget https://github.com/AdnanZargar7890/LimitMesh/releases/download/v1.3.0/limitmesh-1.3.0.jar
+wget https://github.com/AdnanZargar7890/LimitMesh/releases/download/v1.3.1/limitmesh-1.3.1.jar
 
 # Verify checksum (optional)
-wget https://github.com/AdnanZargar7890/LimitMesh/releases/download/v1.3.0/limitmesh-1.3.0.jar.sha256
-sha256sum -c limitmesh-1.3.0.jar.sha256
+wget https://github.com/AdnanZargar7890/LimitMesh/releases/download/v1.3.1/limitmesh-1.3.1.jar.sha256
+sha256sum -c limitmesh-1.3.1.jar.sha256
 ```
 
 ### Option 2: Docker
 
 ```bash
 # Run with Docker Compose (includes Redis)
-wget https://github.com/AdnanZargar7890/LimitMesh/releases/download/v1.3.0/docker-compose.yml
+wget https://github.com/AdnanZargar7890/LimitMesh/releases/download/v1.3.1/docker-compose.yml
 docker-compose up -d
 
 # Or run the image directly
-docker run -p 8080:8080 ghcr.io/adnanzargar7890/limitmesh:1.3.0
+docker run -p 8080:8080 ghcr.io/adnanzargar7890/limitmesh:1.3.1
 ```
 
 ### Option 3: Build from Source
@@ -148,7 +148,7 @@ docker run -p 8080:8080 ghcr.io/adnanzargar7890/limitmesh:1.3.0
 git clone https://github.com/AdnanZargar7890/LimitMesh.git
 cd LimitMesh
 ./mvnw clean install
-java -jar target/limitmesh-1.3.0.jar
+java -jar target/limitmesh-1.3.1.jar
 ```
 
 ---
@@ -165,10 +165,10 @@ java -jar target/limitmesh-1.3.0.jar
 
 ```bash
 # Simple startup (embedded configuration)
-java -jar limitmesh-1.3.0.jar
+java -jar limitmesh-1.3.1.jar
 
 # With external Redis
-java -jar limitmesh-1.3.0.jar \
+java -jar limitmesh-1.3.1.jar \
   --spring.data.redis.host=your-redis-server \
   --spring.data.redis.port=6379
 ```
@@ -196,7 +196,7 @@ curl http://localhost:8080/actuator/health
 
 ```bash
 # Start the backend (if not already running)
-java -jar limitmesh-1.3.0.jar
+java -jar limitmesh-1.3.1.jar
 
 # In a new terminal, start the dashboard
 cd examples/web-dashboard
@@ -744,7 +744,7 @@ ratelimiter.security.ip.blacklist=192.168.1.100
 version: '3.8'
 services:
   rate-limiter:
-    image: ghcr.io/adnanzargar7890/limitmesh:1.3.0
+    image: ghcr.io/adnanzargar7890/limitmesh:1.3.1
     ports:
       - "8080:8080"
     environment:
@@ -779,7 +779,7 @@ spec:
     spec:
       containers:
       - name: rate-limiter
-        image: ghcr.io/adnanzargar7890/limitmesh:1.3.0
+        image: ghcr.io/adnanzargar7890/limitmesh:1.3.1
         ports:
         - containerPort: 8080
         env:
