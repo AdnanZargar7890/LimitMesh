@@ -32,7 +32,7 @@ A production-ready LimitMesh supporting **five algorithms** (Token Bucket, Slidi
 - ⚡ **Production Ready**: Comprehensive monitoring, health checks, and observability
 - 🛡️ **Thread Safe**: Concurrent request handling with atomic operations
 - 📊 **Rich Metrics**: Built-in Prometheus metrics and performance monitoring
-- 🧪 **Thoroughly Tested**: 510+ tests including integration and load testing
+- 🧪 **Thoroughly Tested**: 511+ tests including integration and load testing
 - 🐳 **Container Ready**: Docker support with multi-stage builds
 - 🔧 **Flexible Configuration**: Per-key limits, burst handling, and dynamic rules
 
@@ -134,12 +134,12 @@ sha256sum -c limitmesh-1.3.1.jar.sha256
 ### Option 2: Docker
 
 ```bash
-# Run with Docker Compose (includes Redis)
-wget https://github.com/AdnanZargar7890/LimitMesh/releases/download/v1.3.1/docker-compose.yml
-docker-compose up -d
-
-# Or run the image directly
+# Run the image directly
 docker run -p 8080:8080 ghcr.io/adnanzargar7890/limitmesh:1.3.1
+
+# Or use the compose file from the repository
+curl -O https://raw.githubusercontent.com/AdnanZargar7890/LimitMesh/v1.3.1/docker-compose.yml
+docker compose up -d
 ```
 
 ### Option 3: Build from Source
@@ -179,16 +179,14 @@ java -jar limitmesh-1.3.1.jar \
 curl http://localhost:8080/actuator/health
 ```
 
-**Expected Response:**
+**Expected Response (default profile):**
 ```json
 {
-  "status": "UP",
-  "components": {
-    "redis": {"status": "UP"},
-    "rateLimiter": {"status": "UP"}
-  }
+  "status": "UP"
 }
 ```
+
+When health details are enabled, the same endpoint can also include component-level entries such as `redis` and `rateLimiter`.
 
 ### 3. Test Rate Limiting
 
