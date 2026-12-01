@@ -1,0 +1,43 @@
+name: Snyk CLI Remediation Scan
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+  security-events: write
+
+jobs:
+  scan-maven:
+    name: Scan Maven project
+    uses: uppnrise/snyk-auto-remediate/.github/workflows/snyk-remediate.reusable.yml@master
+    with:
+      target-repository: AdnanZargar7890/LimitMesh
+      target-branches: main
+      engine-ref: master
+      report-id: maven
+      working-directory: .
+      package-managers: maven
+      severity-threshold: high
+      dry-run: true
+      enable-copilot-agent-fallback: false
+    secrets:
+      SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+
+  scan-dashboard:
+    name: Scan npm dashboard
+    uses: uppnrise/snyk-auto-remediate/.github/workflows/snyk-remediate.reusable.yml@master
+    with:
+      target-repository: AdnanZargar7890/LimitMesh
+      target-branches: main
+      engine-ref: master
+      report-id: dashboard
+      working-directory: examples/web-dashboard
+      package-managers: npm
+      severity-threshold: high
+      dry-run: false
+      enable-copilot-agent-fallback: false
+    secrets:
+      SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
