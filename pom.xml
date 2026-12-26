@@ -25,6 +25,8 @@
         <jackson-2-bom.version>2.23.1</jackson-2-bom.version>
         <jackson-bom.version>3.3.1</jackson-bom.version>
         <logback.version>1.6.5</logback.version>
+        <!-- SNYK-JAVA-IOOPENTELEMETRY-21816705: align the API, SDK and exporters until Boot manages the fix. -->
+        <opentelemetry.version>1.67.0</opentelemetry.version>
     </properties>
 
     <dependencies>
