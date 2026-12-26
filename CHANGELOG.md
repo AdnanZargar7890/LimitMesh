@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.8] - 2026-12-23
+
+### Security
+- Pin the Alpine 3.25.1 base by digest and install the patched Java 21 runtime during the application build.
+
 ## [1.4.7] - 2026-12-22
 
 ### Security
