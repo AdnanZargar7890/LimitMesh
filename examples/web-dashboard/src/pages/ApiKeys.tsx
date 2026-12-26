@@ -1,239 +1,116 @@
-import { useState, useEffect } from "react";
-import { KeysOverview } from "@/components/apikeys/KeysOverview";
-import { KeysTable } from "@/components/apikeys/KeysTable";
-import { CreateKeyModal } from "@/components/apikeys/CreateKeyModal";
-import { KeyDetailsPanel } from "@/components/apikeys/KeyDetailsPanel";
-import { BulkOperationsDialog } from "@/components/apikeys/BulkOperationsDialog";
-import { ApiHealthCheck } from "@/components/ApiHealthCheck";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { AdminSession } from "@/components/AdminSession";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { rateLimiterApi } from "@/services/rateLimiterApi";
-import { ApiKey, ApiKeyCreateInput } from "@/types/apiKeys";
-import { generateMockAccessLogs } from "@/utils/mockApiKeys";
 
-const ApiKeys = () => {
-  const [loading, setLoading] = useState(true);
-  const [keys, setKeys] = useState<ApiKey[]>([]);
-  const [selectedKeys, setSelectedKeys] = useState<string[]>([]);
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const [selectedKeyForDetails, setSelectedKeyForDetails] = useState<ApiKey | null>(null);
-  const [isBulkDialogOpen, setIsBulkDialogOpen] = useState(false);
-  const [keyToDelete, setKeyToDelete] = useState<string | null>(null);
-  const accessLogs = generateMockAccessLogs();
+interface Credential {
+  id: string;
+  name: string;
+  tenant: string;
+  tier: string;
+  capacity: number;
+  refillRate: number;
+  active: boolean;
+  expiresAt?: string;
+}
+interface AccessEvent { timestamp: string; trace: string; status: number; durationMs: number }
 
-  // Load active keys from backend
-  useEffect(() => {
-    const loadKeys = async () => {
-      try {
-        const response = await rateLimiterApi.getActiveKeys();
-        
-        // Convert backend format to frontend ApiKey format
-        const apiKeys: ApiKey[] = response.keys.map((key) => ({
-          id: key.key,
-          name: key.key,
-          key: key.key,
-          description: `Active rate limiter key (${key.algorithm})`,
-          status: key.active ? 'active' as const : 'inactive' as const,
-          createdAt: new Date(key.lastAccessTime).toISOString(),
-          rateLimit: {
-            capacity: key.capacity,
-            refillRate: 0, // Not provided by backend
-            algorithm: key.algorithm.toLowerCase().replace('_', '-'),
-          },
-          usageStats: {
-            totalRequests: 0,
-            successfulRequests: 0,
-            rateLimitedRequests: 0,
-          },
-        }));
-        
-        setKeys(apiKeys);
-        setLoading(false);
-      } catch (error) {
-        console.error('Failed to load API keys:', error);
-        toast.error('Failed to load API keys from backend');
-        setLoading(false);
-      }
-    };
+const base = "/admin/credentials";
 
-    loadKeys();
-    
-    // Refresh keys every 10 seconds
-    const interval = setInterval(loadKeys, 10000);
-    return () => clearInterval(interval);
-  }, []);
+function Keys() {
+  const [selected, select] = useState("");
+  const [secret, setSecret] = useState("");
+  const [busy, setBusy] = useState(false);
+  const keys = useQuery({
+    queryKey: ["credentials"],
+    queryFn: () => rateLimiterApi.adminRequest<Credential[]>(base),
+    refetchInterval: 15000,
+  });
+  const events = useQuery({
+    queryKey: ["events", selected],
+    enabled: Boolean(selected),
+    queryFn: () => rateLimiterApi.adminRequest<AccessEvent[]>(base + "/" + selected + "/events"),
+    refetchInterval: 10000,
+  });
 
-  const handleCreateKey = (input: ApiKeyCreateInput) => {
-    const newKey: ApiKey = {
-      id: Math.random().toString(36).substring(7),
-      name: input.name,
-      key: `rl_${Array.from({ length: 32 }, () => Math.random().toString(36)[2]).join("")}`,
-      description: input.description,
-      status: "active",
-      createdAt: new Date().toISOString(),
-      expiresAt: input.expiresAt?.toISOString(),
-      rateLimit: input.useDefaultLimits
-        ? { capacity: 10, refillRate: 5, algorithm: "token-bucket" }
-        : {
-            capacity: input.customLimits!.capacity,
-            refillRate: input.customLimits!.refillRate,
-            algorithm: input.customLimits!.algorithm,
-          },
-      usageStats: {
-        totalRequests: 0,
-        successfulRequests: 0,
-        rateLimitedRequests: 0,
-      },
-      ipWhitelist: input.ipWhitelist,
-    };
-
-    setKeys([newKey, ...keys]);
-    toast.success("API key created successfully");
-  };
-
-  const handleDeleteKey = (id: string) => {
-    setKeys(keys.filter((k) => k.id !== id));
-    setKeyToDelete(null);
-    toast.success("API key deleted");
-  };
-
-  const handleBulkActivate = () => {
-    setKeys(
-      keys.map((k) => (selectedKeys.includes(k.id) ? { ...k, status: "active" as const } : k))
-    );
-    setSelectedKeys([]);
-    toast.success(`Activated ${selectedKeys.length} API keys`);
-  };
-
-  const handleBulkDeactivate = () => {
-    setKeys(
-      keys.map((k) => (selectedKeys.includes(k.id) ? { ...k, status: "inactive" as const } : k))
-    );
-    setSelectedKeys([]);
-    toast.success(`Deactivated ${selectedKeys.length} API keys`);
-  };
-
-  const handleBulkDelete = () => {
-    setKeys(keys.filter((k) => !selectedKeys.includes(k.id)));
-    setSelectedKeys([]);
-    toast.success(`Deleted ${selectedKeys.length} API keys`);
-  };
-
-  const handleBulkExport = () => {
-    const selectedKeysData = keys.filter((k) => selectedKeys.includes(k.id));
-    const blob = new Blob([JSON.stringify(selectedKeysData, null, 2)], {
-      type: "application/json",
-    });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `api-keys-${Date.now()}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-    toast.success("API keys exported successfully");
-  };
-
-  const handleRegenerateKey = () => {
-    if (selectedKeyForDetails) {
-      const newKey = `rl_${Array.from({ length: 32 }, () =>
-        Math.random().toString(36)[2]
-      ).join("")}`;
-      setKeys(
-        keys.map((k) => (k.id === selectedKeyForDetails.id ? { ...k, key: newKey } : k))
-      );
-      toast.success("API key regenerated successfully");
-      setSelectedKeyForDetails(null);
+  async function change(path: string, method: string, body?: object) {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const result = await rateLimiterApi.adminRequest<{secret?: string} | undefined>(
+        base + path, { method, body: JSON.stringify(body) });
+      if (result?.secret) setSecret(result.secret);
+      if (method === "DELETE") select("");
+      await keys.refetch();
+      toast.success("Saved");
+    } catch {
+      toast.error("Could not save. Check the tenant tier, expiry and admin session.");
+    } finally {
+      setBusy(false);
     }
-  };
+  }
 
-  return (
-    <div className="space-y-6 animate-fade-in">
-      <div>
-        <h2 className="text-3xl font-bold tracking-tight text-foreground">API Keys</h2>
-        <p className="text-muted-foreground">
-          Manage API keys for authentication and access control
-        </p>
+  return <div className="space-y-6">
+    <h1 className="text-3xl font-bold">API keys</h1>
+    {secret && <Card className="space-y-3 p-5" role="status">
+      <h2 className="font-semibold">Copy this key now. It appears only once.</h2>
+      <code className="block break-all select-all">{secret}</code>
+      <Button onClick={() => setSecret("")}>Done</Button>
+    </Card>}
+    <Card className="p-5">
+      <form className="grid gap-4 md:grid-cols-3" onSubmit={event => {
+        event.preventDefault();
+        const values = Object.fromEntries(new FormData(event.currentTarget));
+        change("", "POST", { ...values, capacity: Number(values.capacity), refillRate: Number(values.refillRate),
+          expiresAt: values.expiresAt ? new Date(String(values.expiresAt)).toISOString() : null });
+      }}>
+        <label>Key name<Input name="name" maxLength={100} required /></label>
+        <label>Tenant<Input name="tenant" pattern="[a-zA-Z0-9_\-]{1,64}" required /></label>
+        <label>Shared tenant budget
+          <select name="tier" className="block h-10 w-full rounded-md border bg-background px-3">
+            <option value="STARTER">Starter · 20 burst / 5 per second</option>
+            <option value="TEAM">Team · 200 burst / 50 per second</option>
+            <option value="BUSINESS">Business · 2,000 burst / 500 per second</option>
+          </select>
+        </label>
+        <label>Key capacity<Input type="number" min="1" name="capacity" defaultValue="10" required /></label>
+        <label>Key refill per second<Input type="number" min="1" name="refillRate" defaultValue="2" required /></label>
+        <label>Expiration (optional)<Input name="expiresAt" type="datetime-local" /></label>
+        <Button disabled={busy || Boolean(secret)}>Create key</Button>
+      </form>
+    </Card>
+    {keys.isError && <p role="alert">Could not load credentials. Check Redis and your admin session.</p>}
+    {keys.isLoading && <p>Loading keys…</p>}
+    {keys.data?.length === 0 && <p>No managed keys yet.</p>}
+    {keys.data?.map(key => <Card key={key.id} className="space-y-3 p-5">
+      <h2 className="font-semibold">{key.name} · {key.tenant} · {key.tier}</h2>
+      <p>{key.expiresAt && Date.parse(key.expiresAt) <= Date.now() ? "Expired" : key.active ? "Active" : "Inactive"}
+        {" · "}{key.capacity} tokens · {key.refillRate}/s {key.expiresAt && "· expires " + new Date(key.expiresAt).toLocaleString()}</p>
+      <div className="flex flex-wrap gap-2">
+        <Button variant="outline" onClick={() => select(selected === key.id ? "" : key.id)}>Recent requests</Button>
+        <Button variant="outline" disabled={busy} onClick={() => change("/" + key.id + (key.active ? "/deactivate" : "/activate"), "POST")}>
+          {key.active ? "Deactivate" : "Activate"}
+        </Button>
+        <Button variant="outline" disabled={busy || Boolean(secret)} onClick={() => {
+          if (confirm("Invalidate the current secret and issue a replacement?")) change("/" + key.id + "/rotate", "POST");
+        }}>Rotate</Button>
+        <Button variant="destructive" disabled={busy} onClick={() => {
+          if (confirm("Permanently revoke " + key.name + "?")) change("/" + key.id, "DELETE");
+        }}>Delete</Button>
       </div>
+      {selected === key.id && <div className="max-h-60 overflow-auto text-sm">
+        {events.isError && <p>Could not load requests.</p>}
+        {events.data?.length === 0 && <p>No recorded decisions.</p>}
+        {events.data?.map((row, index) => <p key={index}>{new Date(row.timestamp).toLocaleString()} · HTTP {row.status} · {row.durationMs} ms · {row.trace}</p>)}
+      </div>}
+    </Card>)}
+  </div>;
+}
 
-      <ApiHealthCheck />
-
-      <KeysOverview
-        keys={keys}
-        onCreateNew={() => setIsCreateModalOpen(true)}
-        onBulkOperations={() => setIsBulkDialogOpen(true)}
-      />
-
-      <KeysTable
-        keys={keys}
-        selectedKeys={selectedKeys}
-        onSelectionChange={setSelectedKeys}
-        onView={setSelectedKeyForDetails}
-        onEdit={(key) => toast.info("Edit functionality coming soon")}
-        onDelete={(id) => setKeyToDelete(id)}
-      />
-
-      <CreateKeyModal
-        open={isCreateModalOpen}
-        onClose={() => setIsCreateModalOpen(false)}
-        onCreate={handleCreateKey}
-      />
-
-      <KeyDetailsPanel
-        keyData={selectedKeyForDetails}
-        accessLogs={accessLogs}
-        open={!!selectedKeyForDetails}
-        onClose={() => setSelectedKeyForDetails(null)}
-        onEdit={() => toast.info("Edit functionality coming soon")}
-        onDelete={() => {
-          if (selectedKeyForDetails) {
-            handleDeleteKey(selectedKeyForDetails.id);
-            setSelectedKeyForDetails(null);
-          }
-        }}
-        onRegenerate={handleRegenerateKey}
-      />
-
-      <BulkOperationsDialog
-        open={isBulkDialogOpen}
-        onClose={() => setIsBulkDialogOpen(false)}
-        selectedCount={selectedKeys.length}
-        onActivate={handleBulkActivate}
-        onDeactivate={handleBulkDeactivate}
-        onDelete={handleBulkDelete}
-        onExport={handleBulkExport}
-      />
-
-      <AlertDialog open={!!keyToDelete} onOpenChange={() => setKeyToDelete(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete API Key</AlertDialogTitle>
-            <AlertDialogDescription>
-              Are you sure you want to delete this API key? This action cannot be undone and any
-              applications using this key will lose access immediately.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => keyToDelete && handleDeleteKey(keyToDelete)}
-              className="bg-destructive"
-            >
-              Delete
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    </div>
-  );
-};
-
-export default ApiKeys;
+export default function ApiKeys() {
+  return <AdminSession><Keys /></AdminSession>;
+}

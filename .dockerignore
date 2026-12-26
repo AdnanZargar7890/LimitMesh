@@ -35,3 +35,8 @@ docker-compose*
 README.md
 LICENSE.md
 *.md
+.git-backup/
+*.bundle
+**/node_modules/
+**/dist/
+.env

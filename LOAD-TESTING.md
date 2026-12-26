@@ -51,14 +51,14 @@ The project uses [Gatling](https://gatling.io/) for professional-grade load test
 ./mvnw spring-boot:run
 
 # Run basic load test
-./mvnw gatling:test -Dgatling.simulationClass=dev.bnacar.limitmesh.loadtest.BasicLoadTest
+./mvnw gatling:test -Dgatling.simulationClass=dev.limitmesh.loadtest.BasicLoadTest
 
 # Run stress test
-./mvnw gatling:test -Dgatling.simulationClass=dev.bnacar.limitmesh.loadtest.StressTest
+./mvnw gatling:test -Dgatling.simulationClass=dev.limitmesh.loadtest.StressTest
 
 # Custom configuration
 ./mvnw gatling:test \
-  -Dgatling.simulationClass=dev.bnacar.limitmesh.loadtest.BasicLoadTest \
+  -Dgatling.simulationClass=dev.limitmesh.loadtest.BasicLoadTest \
   -Dload.test.baseUrl=http://localhost:8080 \
   -Dload.test.duration=60 \
   -Dload.test.maxUsers=100

@@ -318,7 +318,7 @@ jobs:
         
     - name: Run basic load test
       run: |
-        ./mvnw gatling:test -Dgatling.simulationClass=dev.bnacar.limitmesh.loadtest.BasicLoadTest
+        ./mvnw gatling:test -Dgatling.simulationClass=dev.limitmesh.loadtest.BasicLoadTest
       env:
         LOAD_TEST_BASE_URL: http://localhost:8080
         LOAD_TEST_DURATION: 30
@@ -329,7 +329,7 @@ jobs:
     - name: Run stress test (on main branch only)
       if: github.ref == 'refs/heads/main'
       run: |
-        ./mvnw gatling:test -Dgatling.simulationClass=dev.bnacar.limitmesh.loadtest.StressTest
+        ./mvnw gatling:test -Dgatling.simulationClass=dev.limitmesh.loadtest.StressTest
       env:
         STRESS_TEST_BASE_URL: http://localhost:8080
         STRESS_TEST_DURATION: 60

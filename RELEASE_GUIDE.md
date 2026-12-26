@@ -155,7 +155,7 @@ spec:
 # application-development.properties
 spring.data.redis.host=localhost
 spring.data.redis.port=6379
-logging.level.dev.bnacar.limitmesh=DEBUG
+logging.level.dev.limitmesh=DEBUG
 management.endpoint.health.show-details=always
 ```
 

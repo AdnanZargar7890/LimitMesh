@@ -8,9 +8,9 @@
     </appender>
 
     <!-- Reduce log levels for performance tests -->
-    <logger name="dev.bnacar.limitmesh.ratelimit.RateLimiterService" level="ERROR" />
-    <logger name="dev.bnacar.limitmesh.monitoring.MetricsService" level="ERROR" />
-    <logger name="dev.bnacar.limitmesh.geo" level="INFO" />
+    <logger name="dev.limitmesh.ratelimit.RateLimiterService" level="ERROR" />
+    <logger name="dev.limitmesh.monitoring.MetricsService" level="ERROR" />
+    <logger name="dev.limitmesh.geo" level="INFO" />
     
     <!-- Quiet down Spring Boot during tests -->
     <logger name="org.springframework" level="WARN" />

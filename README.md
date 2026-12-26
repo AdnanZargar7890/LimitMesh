@@ -37,6 +37,7 @@ curl -i http://127.0.0.1:8080/api/ratelimit/check \
 | --- | --- |
 | `200` | Start the export when the response contains `"allowed": true`. |
 | `429` | Defer the export. The requested cost exceeds the available budget. |
+| `503` | The shared store is unavailable. Defer work. A timed-out debit may already have run. |
 | `401` or `403` | Check the API credential or the client IP rules. |
 
 The default bucket holds **10 tokens** and refills at **2 tokens per second**. Try requesting 11 tokens to see a denial even with a full bucket. Keep the key stable across requests that should share a budget.
@@ -51,14 +52,17 @@ flowchart TB
     caller["Calling service<br/>Enforces the decision"]
     subgraph system["LimitMesh"]
         ui["Web dashboard · React + TypeScript<br/>Inspect usage and edit rules"]
-        api["HTTP API · Spring Boot / Java 21<br/>Resolve policies and evaluate budgets"]
-        redis[("Redis · Optional shared state<br/>Counters and expiry")]
+        api["HTTP API replicas · Spring Boot / Java 21<br/>Resolve policies and evaluate budgets"]
+        redis[("Redis primary and replica<br/>Budgets, rules, credentials and history")]
         ui -->|HTTP / JSON| api
-        api -->|Redis backend · Lua scripts| redis
+        api -->|Atomic Lua decisions| redis
+        api -->|Discover primary| sentinel["Redis Sentinel"]
+        sentinel -->|Monitor and promote| redis
     end
     operator -->|Browser| ui
     caller -->|POST /api/ratelimit/check| api
     api -->|200 or 429| caller
+    api -->|Optional OTLP traces| collector["OpenTelemetry collector"]
     monitor["Monitoring system"] -->|HTTP · Actuator health and metrics| api
     classDef service fill:#132236,color:#fff,stroke:#64748b
     classDef data fill:#d9fa82,color:#11230d,stroke:#719618
@@ -66,7 +70,13 @@ flowchart TB
     class redis data
 ```
 
-**Where counters live.** The standard check endpoint uses [RateLimiterService](src/main/java/dev/bnacar/limitmesh/ratelimit/RateLimiterService.java), which keeps counters in each JVM. The separate [Redis-backed service](src/main/java/dev/bnacar/limitmesh/ratelimit/LimitMeshService.java) supports shared state and falls back to local counters during a Redis outage. Starting Redis alone still leaves the standard HTTP check with per-instance budgets.
+**Shared or local budgets.** Redis is enabled by default. Point every replica at the same store. The [decision script](src/main/resources/scripts/decision.lua) uses Redis time and evaluates the applicable budgets in one operation. The shared HTTP check returns 503 when Redis is unavailable. Disabling Redis gives each JVM an independent budget for local development.
+
+**Operations.** Set `LIMITMESH_ADMIN_PASSWORD` before starting the service to enable admin sign-in and configuration writes. Use TLS outside localhost. The [dashboard](examples/web-dashboard/README.md) needs Redis for managed credentials and historical analytics. Exact, wildcard and default rules refresh on other replicas about once per second. Adaptive measurements are local to each replica.
+
+**Upgrading to 1.5.0.** Java imports now use `dev.limitmesh`. Redis counters use a new layout. Plan a coordinated cutover because existing balances start fresh. Replace development keys and restrict client addresses before exposing the service. See the [API](docs/API.md), [client SDKs](sdk/README.md) and [two-replica test](PERFORMANCE.md).
+
+![LimitMesh dashboard](docs/screenshots/dashboard.png)
 
 ## Choose a policy
 

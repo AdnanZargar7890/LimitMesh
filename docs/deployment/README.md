@@ -73,7 +73,7 @@ ratelimiter.capacity=100
 ratelimiter.refillRate=20
 
 # Logging
-logging.level.dev.bnacar.limitmesh=DEBUG
+logging.level.dev.limitmesh=DEBUG
 logging.level.org.springframework.data.redis=DEBUG
 
 # Actuator endpoints (all enabled for development)
@@ -521,7 +521,7 @@ groups:
 Enable debug logging for troubleshooting:
 
 ```properties
-logging.level.dev.bnacar.limitmesh=DEBUG
+logging.level.dev.limitmesh=DEBUG
 logging.level.org.springframework.data.redis=DEBUG
 logging.pattern.console=%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n
 ```

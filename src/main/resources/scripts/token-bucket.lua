@@ -9,7 +9,8 @@ local bucket_key = KEYS[1]
 local capacity = tonumber(ARGV[1])
 local refill_rate = tonumber(ARGV[2])
 local tokens_to_consume = tonumber(ARGV[3])
-local current_time = tonumber(ARGV[4])
+local clock = redis.call('TIME')
+local current_time = clock[1] * 1000 + math.floor(clock[2] / 1000)
 
 -- Ensure we have valid inputs
 if capacity <= 0 or refill_rate < 0 or tokens_to_consume < 0 then
@@ -36,7 +37,7 @@ end
 
 -- Calculate tokens to add based on time elapsed
 local time_elapsed = math.max(0, current_time - last_refill)
-local tokens_to_add = math.floor(time_elapsed / 1000 * refill_rate)
+local tokens_to_add = time_elapsed / 1000 * refill_rate
 
 -- Update token count, capped at capacity
 current_tokens = math.min(capacity, current_tokens + tokens_to_add)

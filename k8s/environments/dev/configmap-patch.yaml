@@ -33,6 +33,6 @@ data:
     management.endpoint.health.probes.enabled=true
     
     # Debug Logging for Development
-    logging.level.dev.bnacar.limitmesh=DEBUG
+    logging.level.dev.limitmesh=DEBUG
     logging.level.org.springframework.data.redis=DEBUG
     logging.pattern.console=%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n

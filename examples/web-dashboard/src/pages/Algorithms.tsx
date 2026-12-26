@@ -122,6 +122,7 @@ const Algorithms = () => {
         let allowedCount = 0;
         
         for (let i = 0; i < numRequests; i++) {
+          const started = performance.now();
           const result = simulatorRef.current!.processRequest(algo, currentTime);
           
           const stat = statsRef.current.get(algo)!;
@@ -131,7 +132,7 @@ const Algorithms = () => {
           } else {
             allowedCount += 1;
           }
-          stat.responseTimes.push(Math.random() * 100 + 50);
+          stat.responseTimes.push(performance.now() - started);
           
           if (i === numRequests - 1) {
             newEvents.set(algo, {

@@ -30,19 +30,30 @@ Optional API key authentication for rate limiting requests:
 
 ### Admin Authentication
 
-Administrative endpoints require proper authentication credentials. Configure admin access in `application.properties`:
+Set `LIMITMESH_ADMIN_PASSWORD` before startup. Use HTTP Basic with username `admin` over TLS. Without a password, admin access and configuration writes are disabled. Configuration reads remain public.
 
-```properties
-# Admin authentication
-spring.security.user.name=${ADMIN_USERNAME:admin}
-spring.security.user.password=${ADMIN_PASSWORD:changeme}
+### Managed credentials and decisions
+
+With Redis enabled, issue a credential using the following request. Save the returned secret immediately. Listing credentials returns metadata only.
+
+```sh
+curl -u "admin:$LIMITMESH_ADMIN_PASSWORD" http://localhost:8080/admin/credentials \
+  -H 'Content-Type: application/json' \
+  -d '{"name":"exports","tenant":"team42","tier":"STARTER","capacity":10,"refillRate":2}'
 ```
 
-Access admin endpoints with HTTP Basic Authentication:
+Use the secret as `apiKey` on checks. Managed checks enforce both the credential budget and the tenant tier. Omit custom policies.
 
-```bash
-curl -u admin:changeme http://localhost:8080/admin/keys
-```
+| Request | Result |
+| --- | --- |
+| GET /admin/credentials | List credentials |
+| POST /admin/credentials/{id}/rotate | Replace the secret |
+| POST /admin/credentials/{id}/activate or /deactivate | Change access |
+| DELETE /admin/credentials/{id} | Revoke access |
+| GET /admin/credentials/{id}/events | Recent credential decisions |
+| GET /admin/history?hours=24 | Hourly totals for up to 720 hours |
+
+Standard checks report RateLimit-Limit, RateLimit-Remaining and RateLimit-Reset. Observe Retry-After on denials when provided. A 503 indicates unavailable shared state. Avoid blind retries after a timeout because the debit may have completed.
 
 ## Rate Limiting Operations
 

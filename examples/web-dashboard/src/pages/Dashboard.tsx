@@ -1,3 +1,4 @@
+import { AdminSession } from "@/components/AdminSession";
 import { useEffect, useRef, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Key, Activity, TrendingUp, PieChart } from "lucide-react";
@@ -425,4 +426,6 @@ const Dashboard = () => {
   );
 };
 
-export default Dashboard;
+export default function ProtectedDashboard() {
+  return <AdminSession><Dashboard /></AdminSession>;
+}

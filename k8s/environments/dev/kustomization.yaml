@@ -40,7 +40,7 @@ configMapGenerator:
     ratelimiter.refillRate=20
     management.endpoints.web.exposure.include=*
     management.endpoint.health.show-details=always
-    logging.level.dev.bnacar.limitmesh=DEBUG
+    logging.level.dev.limitmesh=DEBUG
 
 secretGenerator:
 - name: rate-limiter-secrets

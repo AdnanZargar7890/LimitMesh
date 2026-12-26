@@ -81,8 +81,8 @@
     </springProfile>
 
     <!-- Rate limiter specific logging - use full package names -->
-    <logger name="dev.bnacar.limitmesh.ratelimit" level="${logging.level.dev.bnacar.limitmesh.ratelimit:-INFO}"/>
-    <logger name="dev.bnacar.limitmesh.monitoring" level="${logging.level.dev.bnacar.limitmesh.monitoring:-INFO}"/>
-    <logger name="dev.bnacar.limitmesh.observability" level="${logging.level.dev.bnacar.limitmesh.observability:-INFO}"/>
+    <logger name="dev.limitmesh.ratelimit" level="${logging.level.dev.limitmesh.ratelimit:-INFO}"/>
+    <logger name="dev.limitmesh.monitoring" level="${logging.level.dev.limitmesh.monitoring:-INFO}"/>
+    <logger name="dev.limitmesh.observability" level="${logging.level.dev.limitmesh.observability:-INFO}"/>
 
 </configuration>

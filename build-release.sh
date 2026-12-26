@@ -1,11 +1,11 @@
 #!/bin/bash
 
-# LimitMesh v1.4.8 Release Script
+# LimitMesh v1.5.0 Release Script
 # This script builds production-ready artifacts for deployment
 
 set -e
 
-echo "🚀 Building LimitMesh v1.4.8 Release"
+echo "🚀 Building LimitMesh v1.5.0 Release"
 echo "=================================================="
 
 # Colors for output
@@ -16,7 +16,7 @@ BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
 # Configuration
-VERSION="1.4.8"
+VERSION="1.5.0"
 PROJECT_NAME="limitmesh"
 DOCKER_REGISTRY="ghcr.io/adnanzargar7890"
 
@@ -139,7 +139,7 @@ cat > ${RELEASE_DIR}/run-jar.sh << 'EOF'
 # Start the rate limiter JAR file
 # Make sure Redis is running on localhost:6379
 
-echo "🚀 Starting LimitMesh v1.4.8"
+echo "🚀 Starting LimitMesh v1.5.0"
 echo "============================================="
 
 # Check if Redis is running
@@ -151,14 +151,14 @@ if ! nc -z localhost 6379 2>/dev/null; then
 fi
 
 # Start the application
-java -jar limitmesh-1.4.8.jar
+java -jar limitmesh-1.5.0.jar
 EOF
 
 cat > ${RELEASE_DIR}/run-docker.sh << 'EOF'
 #!/bin/bash
 # Start the rate limiter using Docker Compose
 
-echo "🚀 Starting LimitMesh v1.4.8 with Docker"
+echo "🚀 Starting LimitMesh v1.5.0 with Docker"
 echo "======================================================="
 
 # Start services
@@ -182,7 +182,7 @@ chmod +x ${RELEASE_DIR}/run-docker.sh
 
 # Create deployment instructions
 cat > ${RELEASE_DIR}/DEPLOYMENT.md << 'EOF'
-# LimitMesh v1.4.8 - Deployment Guide
+# LimitMesh v1.5.0 - Deployment Guide
 
 ## Quick Start Options
 
@@ -198,7 +198,7 @@ cat > ${RELEASE_DIR}/DEPLOYMENT.md << 'EOF'
 
 **Custom configuration:**
 ```bash
-java -jar limitmesh-1.4.8.jar \
+java -jar limitmesh-1.5.0.jar \
   --spring.data.redis.host=your-redis-host \
   --spring.data.redis.port=6379 \
   --server.port=8080

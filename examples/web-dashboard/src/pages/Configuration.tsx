@@ -1,3 +1,4 @@
+import { AdminSession } from "@/components/AdminSession";
 import { useState, useEffect } from "react";
 import { GlobalConfigCard } from "@/components/configuration/GlobalConfigCard";
 import { KeyConfigTable } from "@/components/configuration/KeyConfigTable";
@@ -351,4 +352,6 @@ const Configuration = () => {
   );
 };
 
-export default Configuration;
+export default function ProtectedConfiguration() {
+  return <AdminSession><Configuration /></AdminSession>;
+}

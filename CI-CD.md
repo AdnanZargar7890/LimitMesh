@@ -105,7 +105,7 @@ To run the same checks locally:
 
 ## Pipeline Tests
 
-The pipeline includes validation tests in `src/test/java/dev/bnacar/limitmesh/pipeline/`:
+The pipeline includes validation tests in `src/test/java/dev/limitmesh/pipeline/`:
 
 - `PipelineValidationTest` - Validates pipeline configuration and file structure
 - `DockerImageTest` - Tests Docker configuration and image requirements

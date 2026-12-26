@@ -1,137 +1,64 @@
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Info } from "lucide-react";
-import { TimeRangeSelector } from "@/components/analytics/TimeRangeSelector";
-import { PerformanceOverview } from "@/components/analytics/PerformanceOverview";
-import { UsageTrendsCharts } from "@/components/analytics/UsageTrendsCharts";
-import { AlgorithmPerformanceTable } from "@/components/analytics/AlgorithmPerformanceTable";
-import { TopKeysTable } from "@/components/analytics/TopKeysTable";
-import { AlertsPanel } from "@/components/analytics/AlertsPanel";
-import { ExportPanel } from "@/components/analytics/ExportPanel";
-import { toast } from "sonner";
-import { TimeRange } from "@/types/analytics";
-import {
-  generateMockPerformanceMetrics,
-  generateMockTopKeys,
-  generateMockAlgorithmPerformance,
-  generateMockUsageData,
-  generateMockAlgorithmUsage,
-  generateMockAlerts,
-} from "@/utils/analyticsData";
+import { AreaChart, Area, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Card } from "@/components/ui/card";
+import { AdminSession } from "@/components/AdminSession";
+import { rateLimiterApi } from "@/services/rateLimiterApi";
 
-const Analytics = () => {
-  const [selectedRange, setSelectedRange] = useState<TimeRange>("24h");
-  const [customRange, setCustomRange] = useState<{ from: Date; to: Date }>();
+interface Hour { timestamp: string; allowed: number; denied: number; durationMs: number }
 
-  const metrics = generateMockPerformanceMetrics();
-  const topKeys = generateMockTopKeys();
-  const algorithmPerformance = generateMockAlgorithmPerformance();
-  const usageData = generateMockUsageData(24);
-  const algorithmUsage = generateMockAlgorithmUsage();
-  const alerts = generateMockAlerts();
+function History() {
+  const [hours, setHours] = useState(24);
+  const {data, isLoading, isError} = useQuery({
+    queryKey: ["history", hours],
+    queryFn: () => rateLimiterApi.adminRequest<Hour[]>("/admin/history?hours=" + hours),
+    refetchInterval: 30000,
+  });
+  const rows = data ?? [];
+  const allowed = rows.reduce((sum, item) => sum + item.allowed, 0);
+  const denied = rows.reduce((sum, item) => sum + item.denied, 0);
+  const duration = rows.reduce((sum, item) => sum + item.durationMs, 0);
+  const total = allowed + denied;
+  const csv = ["hour,allowed,denied,total_ms", ...rows.map(r =>
+    [r.timestamp, r.allowed, r.denied, r.durationMs].join(","))].join("\n");
 
-  const recommendation =
-    "Based on your traffic patterns with frequent bursts, Token Bucket algorithm is optimal for your use case. It provides 5% better performance than alternatives.";
-
-  const handleKeyClick = (key: string) => {
-    toast.info(`Detailed analytics for ${key} coming soon`);
-  };
-
-  const handleExportCSV = () => {
-    const csvData = topKeys
-      .map(
-        (key) =>
-          `${key.key},${key.totalRequests},${key.rejectionRate.toFixed(2)},${key.algorithm},${key.lastActive}`
-      )
-      .join("\n");
-    const blob = new Blob(
-      [`Key,Total Requests,Rejection Rate,Algorithm,Last Active\n${csvData}`],
-      { type: "text/csv" }
-    );
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `analytics-${Date.now()}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-    toast.success("CSV exported successfully");
-  };
-
-  const handleExportJSON = () => {
-    const jsonData = {
-      timeRange: selectedRange,
-      metrics,
-      topKeys,
-      algorithmPerformance,
-      usageData,
-      algorithmUsage,
-      alerts,
-      exportedAt: new Date().toISOString(),
-    };
-    const blob = new Blob([JSON.stringify(jsonData, null, 2)], {
-      type: "application/json",
-    });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `analytics-${Date.now()}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-    toast.success("JSON exported successfully");
-  };
-
-  return (
-    <div className="space-y-6 animate-fade-in">
-      <div>
-        <h2 className="text-3xl font-bold tracking-tight text-foreground">Analytics</h2>
-        <p className="text-muted-foreground">
-          Historical performance data and trends analysis
-        </p>
-      </div>
-
-      {/* Demo Data Notice */}
-      <Alert className="border-blue-500/50 bg-blue-500/10">
-        <Info className="h-4 w-4 text-blue-600" />
-        <AlertDescription className="text-blue-900 dark:text-blue-100">
-          <strong>Demo Data:</strong> This page displays simulated analytics data for preview purposes. 
-          Historical analytics features require a time-series database backend (InfluxDB, Prometheus, or TimescaleDB) 
-          with data aggregation endpoints. See the{" "}
-          <a 
-            href="https://github.com/AdnanZargar7890/LimitMesh/blob/main/examples/web-dashboard/README.md#analytics-feature-roadmap" 
-            target="_blank" 
-            rel="noopener noreferrer"
-            className="underline font-semibold hover:text-blue-700 dark:hover:text-blue-300"
-          >
-            Analytics Roadmap
-          </a>
-          {" "}for implementation details.
-        </AlertDescription>
-      </Alert>
-
-      <TimeRangeSelector
-        selectedRange={selectedRange}
-        onRangeChange={setSelectedRange}
-        customRange={customRange}
-        onCustomRangeChange={setCustomRange}
-      />
-
-      <PerformanceOverview metrics={metrics} topKeys={topKeys} />
-
-      <UsageTrendsCharts usageData={usageData} algorithmUsage={algorithmUsage} />
-
-      <AlgorithmPerformanceTable
-        performance={algorithmPerformance}
-        recommendation={recommendation}
-      />
-
-      <TopKeysTable keys={topKeys} onKeyClick={handleKeyClick} />
-
-      <div className="grid gap-6 lg:grid-cols-2">
-        <AlertsPanel alerts={alerts} />
-        <ExportPanel onExportCSV={handleExportCSV} onExportJSON={handleExportJSON} />
-      </div>
+  return <div className="space-y-6">
+    <div className="flex flex-wrap items-center justify-between gap-4">
+      <h1 className="text-3xl font-bold">Request history</h1>
+      <select aria-label="Time range" className="rounded-md border bg-background p-2" value={hours}
+        onChange={event => setHours(Number(event.target.value))}>
+        <option value={24}>24 hours</option><option value={168}>7 days</option><option value={720}>30 days</option>
+      </select>
     </div>
-  );
-};
+    {isLoading && <p>Loading decisions…</p>}
+    {isError && <p role="alert">History unavailable. Check Redis and your admin session.</p>}
+    {data && !total && <p>No decisions recorded in this period.</p>}
+    {total > 0 && <>
+      <div className="grid gap-4 md:grid-cols-3">
+        {[["Allowed", allowed.toLocaleString()], ["Rate limited", denied.toLocaleString()],
+          ["Mean response time", (duration / total).toFixed(2) + " ms"]].map(([label, value]) =>
+            <Card key={label} className="p-5"><p>{label}</p><strong className="text-2xl">{value}</strong></Card>)}
+      </div>
+      <Card className="space-y-4 p-5">
+        <div className="flex justify-between"><h2 className="font-semibold">Decisions per active hour</h2>
+          <a className="underline" download="limitmesh-history.csv" href={"data:text/csv;charset=utf-8," + encodeURIComponent(csv)}>Export CSV</a>
+        </div>
+        <ResponsiveContainer width="100%" height={320}>
+          <AreaChart data={rows}>
+            <CartesianGrid vertical={false} strokeDasharray="3 3" />
+            <XAxis dataKey="timestamp" tickFormatter={value => new Date(value).toLocaleString()} minTickGap={50} />
+            <YAxis allowDecimals={false} />
+            <Tooltip labelFormatter={value => new Date(value).toLocaleString()} />
+            <Legend />
+            <Area dataKey="allowed" stackId="requests" stroke="#059669" fill="#34d399" />
+            <Area dataKey="denied" stackId="requests" stroke="#dc2626" fill="#f87171" />
+          </AreaChart>
+        </ResponsiveContainer>
+      </Card>
+    </>}
+  </div>;
+}
 
-export default Analytics;
+export default function Analytics() {
+  return <AdminSession><History /></AdminSession>;
+}

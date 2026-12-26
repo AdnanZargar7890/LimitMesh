@@ -3,7 +3,7 @@
 // Use relative URLs in development (Vite proxy) and production (same origin)
 // In development, Vite proxy forwards /api/* and /actuator/* to http://localhost:8080
 const API_BASE_URL = import.meta.env.PROD ? '' : '';
-const ADMIN_CREDENTIALS = btoa('admin:admin123');
+
 
 interface RateLimitCheckRequest {
   key: string;
@@ -115,6 +115,7 @@ class RateLimiterApiService {
         ...options,
         headers: {
           'Content-Type': 'application/json',
+          ...(this.credentials ? { Authorization: 'Basic ' + this.credentials } : {}),
           ...options.headers,
         },
       });
@@ -153,7 +154,19 @@ class RateLimiterApiService {
     }
   }
 
-  private async adminRequest<T>(
+  private credentials = "";
+
+  get signedIn() { return Boolean(this.credentials); }
+
+  async signIn(password: string) {
+    const credentials = btoa(String.fromCharCode(...new TextEncoder().encode("admin:" + password)));
+    await this.request("/admin/keys", { headers: { Authorization: "Basic " + credentials } });
+    this.credentials = credentials;
+  }
+
+  signOut() { this.credentials = ""; }
+
+  async adminRequest<T>(
     endpoint: string,
     options: RequestInit = {}
   ): Promise<T> {
@@ -161,7 +174,7 @@ class RateLimiterApiService {
       ...options,
       headers: {
         ...options.headers,
-        Authorization: `Basic ${ADMIN_CREDENTIALS}`,
+        Authorization: `Basic ${this.credentials}`,
       },
     });
   }

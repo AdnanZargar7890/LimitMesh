@@ -1,0 +1,43 @@
+name: limitmesh-ha-test
+x-api: &api
+  image: eclipse-temurin:21-jre-alpine
+  volumes:
+    - ${LIMITMESH_JAR:-../../target/limitmesh-1.5.0.jar}:/app.jar:ro
+  command: ["java", "-Xmx320m", "-jar", "/app.jar"]
+  depends_on: [sentinel]
+  environment:
+    SPRING_DATA_REDIS_LETTUCE_POOL_ENABLED: "false"
+    SPRING_DATA_REDIS_SENTINEL_MASTER: budget
+    SPRING_DATA_REDIS_SENTINEL_NODES: sentinel:26379
+    RATELIMITER_GEOGRAPHIC_ENABLED: "false"
+    RATELIMITER_SECURITY_IP_WHITELIST: ""
+    LIMITMESH_ADMIN_PASSWORD: ${LIMITMESH_ADMIN_PASSWORD:?Set a temporary test password}
+
+services:
+  primary:
+    image: redis:8-alpine
+  replica:
+    image: redis:8-alpine
+    command: redis-server --replicaof primary 6379
+    depends_on: [primary]
+  sentinel:
+    image: redis:8-alpine
+    depends_on: [primary, replica]
+    command:
+      - sh
+      - -ec
+      - |
+        primary_ip=$$(getent hosts primary | awk 'NR==1 {print $$1}')
+        cat >/tmp/sentinel.conf <<EOF
+        port 26379
+        sentinel monitor budget $$primary_ip 6379 1
+        sentinel down-after-milliseconds budget 2500
+        sentinel failover-timeout budget 10000
+        EOF
+        exec redis-server /tmp/sentinel.conf --sentinel
+  first:
+    <<: *api
+    ports: ["127.0.0.1:18081:8080"]
+  second:
+    <<: *api
+    ports: ["127.0.0.1:18082:8080"]

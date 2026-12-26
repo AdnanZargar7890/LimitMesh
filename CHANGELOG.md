@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.0] - 2026-12-26
+
+- Share rate decisions and policy updates through Redis. Add quota headers and a Sentinel recovery test.
+- Manage tenant credentials and inspect decision history from the dashboard.
+- Add Java, Go, Python and Node.js clients and optional OpenTelemetry tracing.
+- Require admin credentials for configuration writes. Set LIMITMESH_ADMIN_PASSWORD before startup.
+- Migrate Java packages to dev.limitmesh. Schedule a coordinated upgrade because Redis counters start fresh.
+
 ## [1.4.8] - 2026-12-23
 
 ### Security

@@ -10,7 +10,7 @@ Release date: 2026-09-16
 
 ### Application security
 
-- Resolved a Regular Expression Injection / ReDoS finding (CWE-400) in `ScheduleManagerService`, `ConfigurationResolver`, and `GeographicRateLimitConfig`. All three compiled user-controlled wildcard patterns into a regex and matched with `String.matches()`, which is vulnerable to catastrophic backtracking on crafted `*`-heavy patterns. Replaced with a new `dev.bnacar.limitmesh.util.WildcardPatternMatcher` that implements a linear-time, backtracking-free glob algorithm plus a defensive max input length guard.
+- Resolved a Regular Expression Injection / ReDoS finding (CWE-400) in `ScheduleManagerService`, `ConfigurationResolver`, and `GeographicRateLimitConfig`. All three compiled user-controlled wildcard patterns into a regex and matched with `String.matches()`, which is vulnerable to catastrophic backtracking on crafted `*`-heavy patterns. Replaced with a new `dev.limitmesh.util.WildcardPatternMatcher` that implements a linear-time, backtracking-free glob algorithm plus a defensive max input length guard.
 - Resolved a CRLF/HTTP header injection finding (CWE-113) in `CorrelationIdFilter`. Incoming `X-Correlation-ID`/`X-Trace-ID` request header values were reflected directly into response headers and MDC. They are now validated against a safe identifier charset (`[a-zA-Z0-9-]{1,128}`) before being reflected; anything else, including CR/LF, is discarded and replaced with a generated UUID.
 
 ### Testing

@@ -8,9 +8,9 @@
         <version>4.1.4</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
-    <groupId>dev.bnacar</groupId>
+    <groupId>dev.limitmesh</groupId>
     <artifactId>limitmesh</artifactId>
-    <version>1.4.8</version>
+    <version>1.5.0</version>
     <name>LimitMesh</name>
     <description>Production-ready LimitMesh with Redis backend</description>
 
@@ -71,10 +71,10 @@
             <artifactId>logstash-logback-encoder</artifactId>
             <version>9.0</version>
         </dependency>
-        <!-- Micrometer for enhanced metrics -->
+        <!-- HTTP spans and optional OTLP export -->
         <dependency>
-            <groupId>io.micrometer</groupId>
-            <artifactId>micrometer-tracing</artifactId>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-opentelemetry</artifactId>
         </dependency>
         <!-- OpenAPI/Swagger for API documentation -->
         <dependency>
@@ -304,7 +304,7 @@
                 <artifactId>gatling-maven-plugin</artifactId>
                 <version>4.21.11</version>
                 <configuration>
-                    <simulationClass>dev.bnacar.limitmesh.loadtest.BasicLoadTest</simulationClass>
+                    <simulationClass>dev.limitmesh.loadtest.BasicLoadTest</simulationClass>
                     <jvmArgs>
                         <jvmArg>-Xmx1G</jvmArg>
                         <jvmArg>-Xms512M</jvmArg>

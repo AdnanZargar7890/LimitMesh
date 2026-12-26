@@ -46,7 +46,7 @@ data:
     management.metrics.export.prometheus.enabled=true
     
     # Logging Configuration
-    logging.level.dev.bnacar.limitmesh=INFO
+    logging.level.dev.limitmesh=INFO
     logging.level.org.springframework.data.redis=WARN
     logging.pattern.console=%d{HH:mm:ss.SSS} [%thread] %-5level [%X{traceId:-},%X{spanId:-}] %logger{36} - %msg%n
     logging.pattern.file=%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [%X{traceId:-},%X{spanId:-}] %logger{36} - %msg%n
