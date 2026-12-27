@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       run_security_scan:
-        description: 'Also run OWASP Dependency Check (Snyk remains mandatory)'
+        description: 'Run OWASP Dependency Check (mandatory for every release)'
         type: boolean
         default: false
       run_load_test:
@@ -230,8 +230,25 @@ jobs:
         --json-file-output=../../target/security-reports/snyk-dashboard.json
         --sarif-file-output=../../target/security-reports/snyk-dashboard.sarif
 
+    - name: Build the Swagger UI assets for inspection
+      run: ./mvnw -B -ntp generate-resources
+
+    - name: Audit Swagger UI dependencies
+      working-directory: tools/swagger-ui
+      run: npm audit --audit-level=low
+
+    - name: Scan Swagger UI dependencies with Snyk
+      working-directory: tools/swagger-ui
+      env:
+        SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+      run: >-
+        snyk test --file=package.json --package-manager=npm --severity-threshold=low
+        --json-file-output=../../target/security-reports/snyk-swagger-ui.json
+        --sarif-file-output=../../target/security-reports/snyk-swagger-ui.sarif
+
     - name: Run OWASP dependency vulnerability scan
-      if: github.event_name == 'workflow_dispatch' && inputs.run_security_scan
+      id: owasp
+      if: github.ref_type == 'tag' || (github.event_name == 'workflow_dispatch' && inputs.run_security_scan)
       env:
         NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
       shell: bash
@@ -243,6 +260,17 @@ jobs:
           options+=('-DnvdDatafeedUrl=https://nvd.nist.gov/feeds/json/cve/2.0/nvdcve-2.0-{0}.json.gz')
         fi
         ./mvnw -B -ntp "${options[@]}" org.owasp:dependency-check-maven:check
+        test -s target/dependency-check-report.html
+
+    - name: Require a completed OWASP scan
+      if: always() && (github.ref_type == 'tag' || (github.event_name == 'workflow_dispatch' && inputs.run_security_scan))
+      env:
+        SCAN_OUTCOME: ${{ steps.owasp.outcome }}
+      run: |
+        if [[ "$SCAN_OUTCOME" != success ]]; then
+          echo "::error::Required OWASP scan did not pass ($SCAN_OUTCOME)"
+          exit 1
+        fi
 
     - name: Upload security scan results
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

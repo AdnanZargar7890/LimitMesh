@@ -51,18 +51,17 @@ class ApiDocumentationTest {
         assertThat(response.getBody()).contains("LimitMesh API");
     }
 
-    @Test
-    void testSwaggerUiIsAvailable() {
-        // Test that Swagger UI is accessible
-        ResponseEntity<String> response = restTemplate.getForEntity(
-            "http://localhost:" + port + "/swagger-ui/index.html", 
-            String.class
-        );
-        
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody()).isNotNull();
-        assertThat(response.getBody()).contains("Swagger UI");
-    }
+  @Test
+  void testSwaggerUiIsAvailable() {
+    String ui = "http://localhost:" + port + "/swagger-ui/";
+    ResponseEntity<String> response = restTemplate.getForEntity(ui + "index.html", String.class);
+    assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+    assertThat(response.getBody()).contains("Swagger UI", "swagger-ui-bundle.js");
+    String bundle = restTemplate.getForObject(ui + "swagger-ui-bundle.js", String.class);
+    assertThat(bundle).contains("3.5.2").doesNotContain("3.4.17");
+    String init = restTemplate.getForObject(ui + "swagger-initializer.js", String.class);
+    assertThat(init).contains("/v3/api-docs").doesNotContain("petstore.swagger.io");
+  }
 
     @Test
     void testApiInfoIsComplete() {

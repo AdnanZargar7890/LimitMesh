@@ -7,6 +7,8 @@
 | Maven verification, JaCoCo, dashboard audit, lint and build | Yes | Yes | Yes | Yes | Yes |
 | SpotBugs and PMD | Yes | Yes | Yes | Yes | Yes |
 | Maven and dashboard Snyk scans | Trusted | Yes | Yes | Yes | Yes |
+| Swagger UI npm audit and Snyk scan | Trusted | Yes | Yes | Yes | Yes |
+| OWASP Dependency Check | No | No | No | Required | No |
 | Docker builds and Trivy for AMD64 and ARM64 | Yes | Yes | Yes | Yes | Yes |
 | Gatling basic | No | Yes | No | Yes | Yes |
 | Gatling stress | No | No | No | Yes | Yes |
@@ -24,7 +26,9 @@
 
 ## Running and investigating checks
 
-Use **Actions → CI/CD Pipeline → Run workflow** for on-demand validation. Both performance scenarios are enabled by default. The additional OWASP option uses NVD_API_KEY and the configured CVSS 7 threshold. Manual runs never publish images.
+Use **Actions → CI/CD Pipeline → Run workflow** for on-demand validation. Both performance scenarios are enabled by default. Select the OWASP option for a full manual check. Manual runs build and scan both the application and standalone runtime on both architectures without publishing. Every release tag requires OWASP independently of manual options. A skipped scan, scanner failure, missing report or finding at CVSS 7 or higher blocks publication.
+
+Maven installs a pinned Node and npm toolchain under the build directory and builds Swagger UI from its modular entry and the lockfile in `tools/swagger-ui`. Only the assembled assets are packaged. The OWASP scan includes the generated JavaScript and its npm manifest and lockfile alongside the Maven dependencies.
 
 Configure SNYK_TOKEN and CODECOV_TOKEN in GitHub Actions secrets. NVD_API_KEY is optional. Without it, the manual OWASP scan downloads the public NVD CVE 2.0 data feeds. Both paths enforce the same CVSS threshold and fail the job if the scanner fails.
 

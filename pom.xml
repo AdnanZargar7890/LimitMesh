@@ -27,6 +27,8 @@
         <logback.version>1.6.5</logback.version>
         <!-- SNYK-JAVA-IOOPENTELEMETRY-21816705: align the API, SDK and exporters until Boot manages the fix. -->
         <opentelemetry.version>1.67.0</opentelemetry.version>
+        <!-- CVE-2026-53914: align Kotlin modules on the patched 2.4 line. -->
+        <kotlin.version>2.4.21</kotlin.version>
     </properties>
 
     <dependencies>
@@ -83,6 +85,13 @@
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
             <version>3.2.1</version>
+            <exclusions>
+                <!-- Replace the prebuilt bundles containing DOMPurify 3.4.17 with the modular build below. -->
+                <exclusion>
+                    <groupId>org.webjars</groupId>
+                    <artifactId>swagger-ui</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
         
         <!-- MaxMind GeoIP2 for geographic location detection -->
@@ -136,6 +145,33 @@
 
     <build>
         <plugins>
+            <plugin>
+                <groupId>com.github.eirslett</groupId>
+                <artifactId>frontend-maven-plugin</artifactId>
+                <version>2.0.2</version>
+                <configuration>
+                    <workingDirectory>tools/swagger-ui</workingDirectory>
+                    <installDirectory>${project.build.directory}</installDirectory>
+                    <nodeVersion>v24.24.0</nodeVersion>
+                    <npmVersion>11.6.2</npmVersion>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>install-docs-toolchain</id>
+                        <goals><goal>install-node-and-npm</goal></goals>
+                    </execution>
+                    <execution>
+                        <id>install-docs-dependencies</id>
+                        <goals><goal>npm</goal></goals>
+                        <configuration><arguments>ci --ignore-scripts --no-audit --no-fund</arguments></configuration>
+                    </execution>
+                    <execution>
+                        <id>build-docs-ui</id>
+                        <goals><goal>npm</goal></goals>
+                        <configuration><arguments>run build</arguments></configuration>
+                    </execution>
+                </executions>
+            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
@@ -273,6 +309,22 @@
                 <version>13.0.0</version>
                 <configuration>
                     <failBuildOnCVSS>7</failBuildOnCVSS>
+                    <scanSet>
+                        <fileSet><directory>src/main/resources</directory></fileSet>
+                        <fileSet><directory>src/main/filters</directory></fileSet>
+                        <fileSet>
+                            <directory>.</directory>
+                            <includes>
+                                <include>package.json</include>
+                                <include>package-lock.json</include>
+                                <include>npm-shrinkwrap.json</include>
+                                <include>yarn.lock</include>
+                                <include>pnpm-lock.yaml</include>
+                                <include>tools/swagger-ui/package*.json</include>
+                            </includes>
+                        </fileSet>
+                        <fileSet><directory>target/classes/META-INF/resources/webjars/swagger-ui</directory></fileSet>
+                    </scanSet>
                     <suppressionFiles>
                         <suppressionFile>owasp-suppressions.xml</suppressionFile>
                     </suppressionFiles>

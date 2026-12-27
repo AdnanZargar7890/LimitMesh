@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        flavor: ${{ fromJSON(github.event_name == 'push' && github.ref_type == 'tag' && '["app","runtime"]' || '["app"]') }}
+        flavor: ${{ fromJSON((github.event_name == 'workflow_dispatch' || github.ref_type == 'tag') && '["app","runtime"]' || '["app"]') }}
         arch: [amd64, arm64]
         include:
           - arch: amd64
