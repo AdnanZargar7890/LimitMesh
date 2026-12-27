@@ -26,7 +26,9 @@
 
 Use **Actions → CI/CD Pipeline → Run workflow** for on-demand validation. Both performance scenarios are enabled by default. The additional OWASP option uses NVD_API_KEY and the configured CVSS 7 threshold. Manual runs never publish images.
 
-Configure SNYK_TOKEN and CODECOV_TOKEN in GitHub Actions secrets. Inspect test-results, static-analysis, security-scan-results, trivy reports and gatling-reports on the run page. Gatling sends authenticated development requests to a temporary API with Redis. The reports contain measured responses. Inspect the failing job before the aggregate job.
+Configure SNYK_TOKEN and CODECOV_TOKEN in GitHub Actions secrets. NVD_API_KEY is optional. Without it, the manual OWASP scan downloads the public NVD CVE 2.0 data feeds. Both paths enforce the same CVSS threshold and fail the job if the scanner fails.
+
+Inspect test-results, static-analysis, security-scan-results, trivy reports and gatling-reports on the run page. Gatling sends authenticated development requests to a temporary API with Redis. The reports contain measured responses. Inspect the failing job before the aggregate job.
 
 Reproduce the Java checks locally with Java 21 and Docker available.
 

@@ -234,7 +234,15 @@ jobs:
       if: github.event_name == 'workflow_dispatch' && inputs.run_security_scan
       env:
         NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
-      run: ./mvnw org.owasp:dependency-check-maven:check
+      shell: bash
+      run: |
+        options=()
+        if [[ -z "${NVD_API_KEY:-}" ]]; then
+          unset NVD_API_KEY
+          echo "Using the public NVD CVE 2.0 feeds"
+          options+=('-DnvdDatafeedUrl=https://nvd.nist.gov/feeds/json/cve/2.0/nvdcve-2.0-{0}.json.gz')
+        fi
+        ./mvnw -B -ntp "${options[@]}" org.owasp:dependency-check-maven:check
 
     - name: Upload security scan results
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
