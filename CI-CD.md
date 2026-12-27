@@ -30,6 +30,8 @@ Use **Actions → CI/CD Pipeline → Run workflow** for on-demand validation. Bo
 
 Maven installs a pinned Node and npm toolchain under the build directory and packages the local Scalar browser distribution using the lockfile in `tools/swagger-ui`. Only the assembled assets are packaged. The OWASP scan includes the generated JavaScript and its npm manifest and lockfile alongside the Maven dependencies.
 
+The install tree pins `@unhead/vue` to 2.1.17 to remove the optional tooling path through unplugin to picomatch (SNYK-JS-PICOMATCH-23050693). Scalar ships a prebuilt browser script, so this override only affects npm installation. The build checks both the lockfile and browser source map for those packages. Revisit the override when upstream removes or fixes the dependency.
+
 Configure SNYK_TOKEN and CODECOV_TOKEN in GitHub Actions secrets. NVD_API_KEY is optional. Without it, OWASP downloads the public NVD CVE 2.0 data feeds. Both paths enforce the same CVSS threshold and fail the job if the scanner fails.
 
 Inspect test-results, static-analysis, security-scan-results, trivy reports and gatling-reports on the run page. Gatling sends authenticated development requests to a temporary API with Redis. The reports contain measured responses. Inspect the failing job before the aggregate job.
