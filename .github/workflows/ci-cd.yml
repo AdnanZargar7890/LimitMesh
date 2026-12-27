@@ -138,9 +138,11 @@ jobs:
     - name: Run PMD analysis
       run: ./mvnw pmd:check
 
-    - name: Run Checkstyle (style advisory)
-      run: ./mvnw checkstyle:check
-      continue-on-error: true
+    - name: Check style regressions by source file and rule
+      run: |
+        ./mvnw -B -ntp checkstyle:checkstyle
+        java scripts/CheckStyleBudget.java | tee -a "$GITHUB_STEP_SUMMARY"
+      shell: bash
 
     - name: Upload static analysis results
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

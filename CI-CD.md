@@ -16,7 +16,7 @@
 ## What blocks publication
 
 - The Maven build requires tests and at least 50% instruction and branch coverage. The dashboard runs npm audit at low severity, lint and a production build. Codecov upload runs on trusted events.
-- SpotBugs at medium priority and above and PMD quickstart findings fail the job. The SpotBugs filter documents the specific shared Spring dependencies. Checkstyle remains an advisory style report.
+- SpotBugs at medium priority and above and PMD quickstart findings fail the job. The SpotBugs filter documents the specific shared Spring dependencies. Checkstyle archives its full report. The gate rejects errors, missing Java files and increases over the per-file, per-rule warning counts recorded at 6e7f595. New files start at zero. The baseline includes 15,323 existing style warnings, mostly indentation. Lower entries when fixing existing warnings.
 - Snyk tests the Maven and dashboard manifests at low severity. Each step preserves its outcome so both reports can be archived. Missing credentials, failed scans and findings fail the final Snyk step. Fork and Dependabot PRs run without repository secrets and skip Snyk and Codecov upload. The push after merge must pass Snyk.
 - [Image validation](.github/workflows/runtime-image.yml) builds native images and scans the exported archives. Trivy blocks fixable vulnerabilities at all severities, including unknown. The existing policy excludes issues with no available fix. Each image has a separate SARIF report. Trusted pushes also upload to GitHub code scanning.
 - The aggregate gate checks every expected job result, including skipped or cancelled required jobs. To enforce this on merges, require **Quality Gate** in the repository ruleset. This workflow does not edit repository settings.
@@ -34,7 +34,8 @@ Reproduce the Java checks locally with Java 21 and Docker available.
 ./mvnw clean verify
 ./mvnw clean compile spotbugs:check
 ./mvnw pmd:check
-./mvnw checkstyle:check
+./mvnw checkstyle:checkstyle
+java scripts/CheckStyleBudget.java
 ```
 
 ## Remediation
