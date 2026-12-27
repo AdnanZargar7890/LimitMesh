@@ -2,7 +2,7 @@ name: limitmesh-ha-test
 x-api: &api
   image: eclipse-temurin:21-jre-alpine
   volumes:
-    - ${LIMITMESH_JAR:-../../target/limitmesh-1.5.0.jar}:/app.jar:ro
+    - ${LIMITMESH_JAR:-../../target/limitmesh-1.5.1.jar}:/app.jar:ro
   command: ["java", "-Xmx320m", "-jar", "/app.jar"]
   depends_on: [sentinel]
   environment:

@@ -10,7 +10,7 @@
     </parent>
     <groupId>dev.limitmesh</groupId>
     <artifactId>limitmesh</artifactId>
-    <version>1.5.0</version>
+    <version>1.5.1</version>
     <name>LimitMesh</name>
     <description>Production-ready LimitMesh with Redis backend</description>
 

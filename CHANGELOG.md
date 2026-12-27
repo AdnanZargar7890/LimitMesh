@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.1] - 2026-12-27
+
+- Upgrade OpenTelemetry to 1.67.0 and retain Spring Boot 4.1.4.
+- Fix concurrency, validation and mutable configuration issues reported by static analysis.
+- Require coverage, static analysis, dependency scans, Gatling and multi-architecture image scans for releases.
+- Verify both Linux architectures in the published application and Java runtime manifests.
+
 ## [1.5.0] - 2026-12-26
 
 - Share rate decisions and policy updates through Redis. Add quota headers and a Sentinel recovery test.

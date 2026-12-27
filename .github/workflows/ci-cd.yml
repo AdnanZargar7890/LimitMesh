@@ -406,3 +406,18 @@ jobs:
             fi
             docker buildx imagetools create "${tags[@]}" "${refs[@]}"
           done
+
+      - name: Verify published application and runtime manifests
+        shell: bash
+        run: |
+          set -euo pipefail
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          for tag in "${GITHUB_REF_NAME#v}" "runtime-$GITHUB_SHA"; do
+            ref="$image:$tag"
+            docker buildx imagetools inspect --raw "$ref" > "$RUNNER_TEMP/$tag.json"
+            jq -e '[.manifests[] | select(.platform.os == "linux") | .platform.architecture] |
+              (index("amd64") != null and index("arm64") != null)' "$RUNNER_TEMP/$tag.json"
+            echo "### $ref" >> "$GITHUB_STEP_SUMMARY"
+            jq -r '.manifests[] | select(.platform.os == "linux") |
+              "- linux/\(.platform.architecture) \(.digest)"' "$RUNNER_TEMP/$tag.json" >> "$GITHUB_STEP_SUMMARY"
+          done
