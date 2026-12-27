@@ -74,4 +74,97 @@
         <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
         <Class name="dev.limitmesh.config.SecurityConfiguration"/>
     </Match>
+    <!-- These exact dependencies are intentionally shared Spring beans. Copying them
+         would disconnect Redis, scheduling, registry and policy state from the container. -->
+
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+        <Class name="dev.limitmesh.adaptive.AdaptiveRateLimitEngine"/>
+        <Method name="&lt;init&gt;"/>
+        <Field name="~^(anomalyDetector|behaviorModeler|configurationResolver|trafficAnalyzer)$"/>
+    </Match>
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+        <Class name="dev.limitmesh.adaptive.SystemMetricsCollector"/>
+        <Method name="&lt;init&gt;"/>
+        <Field name="~^(meterRegistry)$"/>
+    </Match>
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+        <Class name="dev.limitmesh.config.WebCorsConfiguration"/>
+        <Method name="&lt;init&gt;"/>
+        <Field name="~^(corsConfigurationProperties)$"/>
+    </Match>
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+        <Class name="dev.limitmesh.controller.AdaptiveRateLimitController"/>
+        <Method name="&lt;init&gt;"/>
+        <Field name="~^(adaptiveEngine)$"/>
+    </Match>
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+        <Class name="dev.limitmesh.controller.CredentialController"/>
+        <Method name="&lt;init&gt;"/>
+        <Field name="~^(history|store)$"/>
+    </Match>
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+        <Class name="dev.limitmesh.controller.GeographicRateLimitController"/>
+        <Method name="&lt;init&gt;"/>
+        <Field name="~^(geoLocationService|geographicConfigResolver)$"/>
+    </Match>
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+        <Class name="dev.limitmesh.controller.ScheduleController"/>
+        <Method name="&lt;init&gt;"/>
+        <Field name="~^(scheduleManager)$"/>
+    </Match>
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+        <Class name="dev.limitmesh.geo.GeographicAwareConfigurationResolver"/>
+        <Method name="&lt;init&gt;"/>
+        <Field name="~^(geographicConfigResolver)$"/>
+    </Match>
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+        <Class name="dev.limitmesh.geo.GeographicRateLimitService"/>
+        <Method name="&lt;init&gt;"/>
+        <Field name="~^(geoAwareConfigResolver|geoLocationService|geographicConfigResolver|rateLimiterService|standardConfigResolver)$"/>
+    </Match>
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+        <Class name="dev.limitmesh.ratelimit.CompositeRateLimiterService"/>
+        <Method name="&lt;init&gt;"/>
+        <Field name="~^(rateLimiterService)$"/>
+    </Match>
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+        <Class name="dev.limitmesh.ratelimit.ConfigurationResolver"/>
+        <Method name="setScheduleManager"/>
+        <Field name="~^(scheduleManager)$"/>
+    </Match>
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+        <Class name="dev.limitmesh.ratelimit.RedisFixedWindow"/>
+        <Method name="&lt;init&gt;"/>
+        <Field name="~^(redisTemplate)$"/>
+    </Match>
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+        <Class name="dev.limitmesh.ratelimit.RedisLeakyBucket"/>
+        <Method name="&lt;init&gt;"/>
+        <Field name="~^(redisTemplate)$"/>
+    </Match>
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+        <Class name="dev.limitmesh.ratelimit.SharedPolicies"/>
+        <Method name="&lt;init&gt;"/>
+        <Field name="~^(configuration|redis|resolver)$"/>
+    </Match>
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+        <Class name="dev.limitmesh.security.CredentialStore"/>
+        <Method name="&lt;init&gt;"/>
+        <Field name="~^(redis)$"/>
+    </Match>
 </FindBugsFilter>

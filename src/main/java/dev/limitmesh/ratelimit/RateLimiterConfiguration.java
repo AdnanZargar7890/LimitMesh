@@ -21,14 +21,20 @@ public class RateLimiterConfiguration {
 
     public void update(java.util.function.Consumer<RateLimiterConfiguration> change) {
         SharedPolicies shared = policies == null ? null : policies.getIfAvailable();
-        if (shared == null) change.accept(this);
-        else shared.update(change);
+        if (shared == null) {
+            change.accept(this);
+        }
+        else {
+            shared.update(change);
+        }
     }
 
     // Per-key overrides: key -> config properties
+    @SuppressWarnings("PMD.AvoidUsingVolatile") // Publish independent snapshots across request and worker threads.
     private volatile Map<String, KeyConfig> keys = new LinkedHashMap<>();
     
     // Pattern-based configurations: pattern -> config properties
+    @SuppressWarnings("PMD.AvoidUsingVolatile") // Publish independent snapshots across request and worker threads.
     private volatile Map<String, KeyConfig> patterns = new LinkedHashMap<>();
     
     public static class KeyConfig {
@@ -71,35 +77,35 @@ public class RateLimiterConfiguration {
     }
     
     // Default getters and setters
-    public int getCapacity() {
+    public synchronized int getCapacity() {
         return capacity;
     }
     
-    public void setCapacity(int capacity) {
+    public synchronized void setCapacity(int capacity) {
         this.capacity = capacity;
     }
     
-    public int getRefillRate() {
+    public synchronized int getRefillRate() {
         return refillRate;
     }
     
-    public void setRefillRate(int refillRate) {
+    public synchronized void setRefillRate(int refillRate) {
         this.refillRate = refillRate;
     }
     
-    public long getCleanupIntervalMs() {
+    public synchronized long getCleanupIntervalMs() {
         return cleanupIntervalMs;
     }
     
-    public void setCleanupIntervalMs(long cleanupIntervalMs) {
+    public synchronized void setCleanupIntervalMs(long cleanupIntervalMs) {
         this.cleanupIntervalMs = cleanupIntervalMs;
     }
     
-    public RateLimitAlgorithm getAlgorithm() {
+    public synchronized RateLimitAlgorithm getAlgorithm() {
         return algorithm;
     }
     
-    public void setAlgorithm(RateLimitAlgorithm algorithm) {
+    public synchronized void setAlgorithm(RateLimitAlgorithm algorithm) {
         this.algorithm = algorithm;
     }
     
@@ -150,7 +156,7 @@ public class RateLimiterConfiguration {
     /**
      * Get the default rate limit configuration.
      */
-    public RateLimitConfig getDefaultConfig() {
+    public synchronized RateLimitConfig getDefaultConfig() {
         return new RateLimitConfig(capacity, refillRate, cleanupIntervalMs, algorithm);
     }
 }

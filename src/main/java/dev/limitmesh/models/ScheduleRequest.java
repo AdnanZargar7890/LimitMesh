@@ -23,6 +23,14 @@ public class ScheduleRequest {
     private Integer priority;
     
     public static class LimitsConfig {
+        private LimitsConfig copy() {
+            var result = new LimitsConfig();
+            result.capacity = capacity;
+            result.refillRate = refillRate;
+            result.algorithm = algorithm;
+            return result;
+        }
+
         private Integer capacity;
         private Integer refillRate;
         private String algorithm;
@@ -115,27 +123,27 @@ public class ScheduleRequest {
     }
     
     public LimitsConfig getLimits() {
-        return limits;
+        return limits == null ? null : limits.copy();
     }
     
     public void setLimits(LimitsConfig limits) {
-        this.limits = limits;
+        this.limits = limits == null ? null : limits.copy();
     }
     
     public LimitsConfig getFallbackLimits() {
-        return fallbackLimits;
+        return fallbackLimits == null ? null : fallbackLimits.copy();
     }
     
     public void setFallbackLimits(LimitsConfig fallbackLimits) {
-        this.fallbackLimits = fallbackLimits;
+        this.fallbackLimits = fallbackLimits == null ? null : fallbackLimits.copy();
     }
     
     public TransitionConfig getTransition() {
-        return transition;
+        return copyTransition(transition);
     }
     
     public void setTransition(TransitionConfig transition) {
-        this.transition = transition;
+        this.transition = copyTransition(transition);
     }
     
     public Integer getPriority() {
@@ -144,5 +152,8 @@ public class ScheduleRequest {
     
     public void setPriority(Integer priority) {
         this.priority = priority;
+    }
+    private static TransitionConfig copyTransition(TransitionConfig value) {
+        return value == null ? null : new TransitionConfig(value.getRampUpMinutes(), value.getRampDownMinutes());
     }
 }

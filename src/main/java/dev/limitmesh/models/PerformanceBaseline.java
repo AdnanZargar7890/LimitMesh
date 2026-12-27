@@ -44,7 +44,9 @@ public class PerformanceBaseline {
     private String environment;
 
     // Default constructor
-    public PerformanceBaseline() {}
+    public PerformanceBaseline() {
+        // For JSON deserialization.
+    }
 
     // Copy constructor for defensive copying
     public PerformanceBaseline(PerformanceBaseline other) {

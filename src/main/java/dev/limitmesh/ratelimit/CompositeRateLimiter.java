@@ -11,7 +11,7 @@ import java.util.stream.Collectors;
  * Composite rate limiter that combines multiple rate limiting algorithms
  * with configurable combination logic.
  */
-public class CompositeRateLimiter implements RateLimiter {
+public final class CompositeRateLimiter implements RateLimiter {
     
     private final List<LimitComponent> components;
     private final CombinationLogic combinationLogic;
@@ -36,7 +36,9 @@ public class CompositeRateLimiter implements RateLimiter {
     
     @Override
     public synchronized boolean tryConsume(int tokens) {
-        if (tokens <= 0) return false;
+        if (tokens <= 0) {
+            return false;
+        }
         switch (combinationLogic) {
             case ALL_MUST_PASS:
                 return tryConsumeAllMustPass(tokens);

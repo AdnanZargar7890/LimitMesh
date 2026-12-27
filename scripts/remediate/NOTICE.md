@@ -1,0 +1,1 @@
+The TypeScript engine and .github/workflows/snyk-remediate.reusable.yml were adapted from [snyk-auto-remediate](https://github.com/uppnrise/snyk-auto-remediate/tree/4e2006f18df4f1bf7f8a7914cae69371f56f8e62). See LICENSE for the MIT terms. LimitMesh maintains its own copy. The workflow checks out the engine at the triggering commit.

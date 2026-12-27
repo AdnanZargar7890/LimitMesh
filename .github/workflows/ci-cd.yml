@@ -2,36 +2,27 @@ name: CI/CD Pipeline
 
 on:
   push:
-    branches: [ main, develop ]
-    tags: [ 'v*' ]
+    branches: [main, develop]
+    tags: ['v*']
   pull_request:
-    branches: [ main, develop ]
+    branches: [main, develop]
+  schedule:
+    - cron: '17 2 * * *'
   workflow_dispatch:
     inputs:
-      run_static_analysis:
-        description: 'Run static analysis (PMD, SpotBugs, Checkstyle)'
-        required: false
-        default: 'false'
-        type: boolean
       run_security_scan:
-        description: 'Run security vulnerability scanning'
-        required: false
-        default: 'false'
+        description: 'Also run OWASP Dependency Check (Snyk remains mandatory)'
         type: boolean
+        default: false
       run_load_test:
-        description: 'Run load and performance testing'
-        required: false
-        default: 'false'
+        description: 'Run both load and stress tests'
         type: boolean
-      build_and_push:
-        description: 'Build and push Docker image after required Snyk scans'
-        required: false
-        default: 'false'
-        type: boolean
+        default: true
+
+permissions:
+  contents: read
 
 env:
-  REGISTRY: ghcr.io
-  IMAGE_NAME: ${{ github.repository }}
   JAVA_VERSION: '21'
   JAVA_DISTRIBUTION: 'temurin'
 
@@ -39,7 +30,7 @@ jobs:
   test:
     name: Test & Code Coverage
     runs-on: ubuntu-latest
-    
+
     services:
       redis:
         image: redis:8-alpine
@@ -50,21 +41,21 @@ jobs:
           --health-retries 5
         ports:
           - 6379:6379
-    
+
     steps:
     - name: Checkout code
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      
+
     - name: Set up JDK ${{ env.JAVA_VERSION }}
       uses: actions/setup-java@03ad4de0992f5dab5e18fcb136590ce7c4a0ac95 # v5.6.0
       with:
         java-version: ${{ env.JAVA_VERSION }}
         distribution: ${{ env.JAVA_DISTRIBUTION }}
-        
+
     - name: Cache Maven dependencies
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        path: ~/.m2
+        path: ~/.m2/repository
         key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml') }}
         restore-keys: ${{ runner.os }}-m2
 
@@ -74,7 +65,7 @@ jobs:
         node-version: '24'
         cache: npm
         cache-dependency-path: examples/web-dashboard/package-lock.json
-        
+
     - name: Run tests with coverage
       run: ./mvnw clean verify
 
@@ -93,20 +84,21 @@ jobs:
     - name: Build dashboard
       working-directory: examples/web-dashboard
       run: npm run build
-      
+
     - name: Generate coverage report
       run: ./mvnw jacoco:report
-      
+
     - name: Check coverage threshold
       run: ./mvnw jacoco:check
 
     - name: Upload coverage results to Codecov
+      if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')
       uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
       with:
         files: ./target/site/jacoco/jacoco.xml
         fail_ci_if_error: true
         token: ${{ secrets.CODECOV_TOKEN }}
-        
+
     - name: Archive test results
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
       if: always()
@@ -120,59 +112,54 @@ jobs:
   static-analysis:
     name: Static Analysis
     runs-on: ubuntu-latest
-    needs: test
-    if: github.event_name == 'workflow_dispatch' && inputs.run_static_analysis
-    
+
     steps:
     - name: Checkout code
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         fetch-depth: 0
-        
+
     - name: Set up JDK ${{ env.JAVA_VERSION }}
       uses: actions/setup-java@03ad4de0992f5dab5e18fcb136590ce7c4a0ac95 # v5.6.0
       with:
         java-version: ${{ env.JAVA_VERSION }}
         distribution: ${{ env.JAVA_DISTRIBUTION }}
-        
+
     - name: Cache Maven dependencies
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        path: ~/.m2
+        path: ~/.m2/repository
         key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml') }}
         restore-keys: ${{ runner.os }}-m2
-        
+
     - name: Run SpotBugs analysis
       run: ./mvnw clean compile spotbugs:check
-      
+
     - name: Run PMD analysis
       run: ./mvnw pmd:check
-      
-    - name: Run Checkstyle
+
+    - name: Run Checkstyle (style advisory)
       run: ./mvnw checkstyle:check
       continue-on-error: true
-      
-    - name: Upload SpotBugs results
+
+    - name: Upload static analysis results
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
       if: always()
       with:
-        name: spotbugs-results
-        path: target/spotbugsXml.xml
+        name: static-analysis
+        path: |
+          target/spotbugsXml.xml
+          target/pmd.xml
+          target/checkstyle-result.xml
 
   security-scan:
     name: Snyk Security Scanning
     runs-on: ubuntu-latest
-    needs: test
-    if: >-
-      github.event_name == 'push' ||
-      (github.event_name == 'pull_request' &&
-      github.event.pull_request.head.repo.full_name == github.repository) ||
-      (github.event_name == 'workflow_dispatch' && (inputs.run_security_scan || inputs.build_and_push))
-    
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')
     steps:
     - name: Checkout code
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      
+
     - name: Set up JDK ${{ env.JAVA_VERSION }}
       uses: actions/setup-java@03ad4de0992f5dab5e18fcb136590ce7c4a0ac95 # v5.6.0
       with:
@@ -185,14 +172,14 @@ jobs:
         node-version: '24'
         cache: npm
         cache-dependency-path: examples/web-dashboard/package-lock.json
-        
+
     - name: Cache Maven dependencies
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        path: ~/.m2
+        path: ~/.m2/repository
         key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml') }}
         restore-keys: ${{ runner.os }}-m2
-        
+
     - name: Install Snyk CLI
       uses: snyk/actions/setup@9adf32b1121593767fc3c057af55b55db032dc04 # v1.0.0
       with:
@@ -240,13 +227,13 @@ jobs:
         --severity-threshold=low
         --json-file-output=../../target/security-reports/snyk-dashboard.json
         --sarif-file-output=../../target/security-reports/snyk-dashboard.sarif
-      
+
     - name: Run OWASP dependency vulnerability scan
       if: github.event_name == 'workflow_dispatch' && inputs.run_security_scan
       env:
         NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
       run: ./mvnw org.owasp:dependency-check-maven:check
-      
+
     - name: Upload security scan results
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
       if: always()
@@ -272,9 +259,11 @@ jobs:
   load-test:
     name: Load Testing
     runs-on: ubuntu-latest
-    needs: test
-    if: github.event_name == 'workflow_dispatch' && inputs.run_load_test
-    
+    if: >-
+      github.event_name == 'schedule' ||
+      (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref_type == 'tag')) ||
+      (github.event_name == 'workflow_dispatch' && inputs.run_load_test)
+
     services:
       redis:
         image: redis:8-alpine
@@ -285,187 +274,133 @@ jobs:
           --health-retries 5
         ports:
           - 6379:6379
-    
+
     steps:
     - name: Checkout code
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      
+
     - name: Set up JDK ${{ env.JAVA_VERSION }}
       uses: actions/setup-java@03ad4de0992f5dab5e18fcb136590ce7c4a0ac95 # v5.6.0
       with:
         java-version: ${{ env.JAVA_VERSION }}
         distribution: ${{ env.JAVA_DISTRIBUTION }}
-        
+
     - name: Cache Maven dependencies
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        path: ~/.m2
+        path: ~/.m2/repository
         key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml') }}
         restore-keys: ${{ runner.os }}-m2
-        
-    - name: Start application for load testing
+
+    - name: Start the application against Redis
       run: |
-        ./mvnw clean package -DskipTests
-        java -jar target/limitmesh-*.jar &
+        ./mvnw -B -ntp package -DskipTests
+        java -jar target/limitmesh-*.jar > "$RUNNER_TEMP/limitmesh.log" 2>&1 &
         echo $! > app.pid
-        sleep 30  # Wait for application to start
-      env:
-        SPRING_PROFILES_ACTIVE: test
-        
-    - name: Wait for application readiness
-      run: |
-        timeout 60 bash -c 'until curl -f http://localhost:8080/actuator/health; do sleep 2; done'
-        
+        timeout 120 bash -c 'until curl -fsS http://127.0.0.1:8080/actuator/health; do sleep 2; done'
+        curl -fsS http://127.0.0.1:8080/api/ratelimit/check -H 'Content-Type: application/json' \
+          -d '{"key":"warmup","tokens":1,"apiKey":"api-key-1"}' | jq -e '.allowed == true'
+
     - name: Run basic load test
-      run: |
-        ./mvnw gatling:test -Dgatling.simulationClass=dev.limitmesh.loadtest.BasicLoadTest
-      env:
-        LOAD_TEST_BASE_URL: http://localhost:8080
-        LOAD_TEST_DURATION: 30
-        LOAD_TEST_MAX_USERS: 25
-        LOAD_TEST_RESPONSE_TIME_THRESHOLD: 1000
-        LOAD_TEST_SUCCESS_RATE_THRESHOLD: 90.0
-        
-    - name: Run stress test (on main branch only)
-      if: github.ref == 'refs/heads/main'
-      run: |
-        ./mvnw gatling:test -Dgatling.simulationClass=dev.limitmesh.loadtest.StressTest
-      env:
-        STRESS_TEST_BASE_URL: http://localhost:8080
-        STRESS_TEST_DURATION: 60
-        STRESS_TEST_MAX_USERS: 50
-        
-    - name: Store performance baseline
-      run: |
-        curl -X POST http://localhost:8080/api/performance/baseline \
-          -H "Content-Type: application/json" \
-          -d '{
-            "testName": "CI-BasicLoadTest",
-            "averageResponseTime": 100.0,
-            "maxResponseTime": 500.0,
-            "throughputPerSecond": 500.0,
-            "successRate": 95.0,
-            "commitHash": "${{ github.sha }}",
-            "buildNumber": "${{ github.run_number }}",
-            "environment": "CI"
-          }'
-      continue-on-error: true
-        
+      run: >-
+        ./mvnw -B -ntp gatling:test -Dgatling.simulationClass=dev.limitmesh.loadtest.BasicLoadTest
+        -Dload.test.baseUrl=http://127.0.0.1:8080 -Dload.test.maxUsers=25 -Dload.test.duration=30
+
+    - name: Run stress test
+      if: github.event_name == 'schedule' || github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
+      run: >-
+        ./mvnw -B -ntp gatling:test -Dgatling.simulationClass=dev.limitmesh.loadtest.StressTest
+        -Dstress.test.baseUrl=http://127.0.0.1:8080 -Dstress.test.maxUsers=50 -Dstress.test.duration=60
+
     - name: Stop application
+      if: always()
       run: |
-        if [ -f app.pid ]; then
-          kill $(cat app.pid) || true
-          rm app.pid
-        fi
-        
-    - name: Upload load test results
-      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if [ -f app.pid ]; then kill "$(cat app.pid)" || true; fi
+
+    - name: Upload measured Gatling reports
       if: always()
-      with:
-        name: load-test-results
-        path: |
-          target/gatling/
-          target/performance-baselines.json
-          
-    - name: Upload Gatling reports
-      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-      if: always()
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
       with:
         name: gatling-reports
-        path: target/gatling/*/
+        path: target/gatling/
+        if-no-files-found: error
 
-  build-and-push:
-    name: Build & Push Docker Image
-    runs-on: ubuntu-latest
-    needs: [test, security-scan]
-    if: >-
-      (github.event_name == 'workflow_dispatch' && inputs.build_and_push) ||
-      (github.event_name == 'push' && github.ref_type == 'tag')
-    
+  image:
     permissions:
       contents: read
-      packages: write
       security-events: write
-      
-    steps:
-    - name: Checkout code
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      
-    - name: Set up Docker Buildx
-      uses: docker/setup-buildx-action@bb05f3f5519dd87d3ba754cc423b652a5edd6d2c # v4.2.0
-      
-    - name: Log in to Container Registry
-      uses: docker/login-action@abd2ef45e78c5afb21d64d4ca52ee8550d9572c7 # v4.5.1
-      with:
-        registry: ${{ env.REGISTRY }}
-        username: ${{ github.actor }}
-        password: ${{ secrets.GITHUB_TOKEN }}
-        
-    - name: Extract metadata
-      id: meta
-      uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
-      with:
-        images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
-        tags: |
-          type=ref,event=branch
-          type=ref,event=pr
-          type=sha,prefix={{branch}}-,enable=${{ github.ref_type == 'branch' }}
-          type=raw,value=latest,enable={{is_default_branch}}
-          type=semver,pattern={{version}}
-          type=semver,pattern={{major}}.{{minor}}
-          
-    - name: Build and push Docker image
-      id: build
-      uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7.3.0
-      with:
-        context: .
-        platforms: linux/amd64,linux/arm64
-        push: true
-        tags: ${{ steps.meta.outputs.tags }}
-        labels: ${{ steps.meta.outputs.labels }}
-        cache-from: type=gha
-        cache-to: type=gha,mode=max
-        
-    - name: Run Trivy vulnerability scanner
-      uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-      with:
-        image-ref: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@${{ steps.build.outputs.digest }}
-        format: 'sarif'
-        output: 'trivy-results.sarif'
-        scanners: 'vuln'
-        severity: 'UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL'
-        ignore-unfixed: true
-        exit-code: '1'
-        
-    - name: Upload Trivy scan results
-      uses: github/codeql-action/upload-sarif@e4fba868fa4b1b91e1fdab776edc8cfbe6e9fb81 # v4
-      if: always()
-      with:
-        sarif_file: 'trivy-results.sarif'
+    uses: ./.github/workflows/runtime-image.yml
 
   quality-gate:
     name: Quality Gate
+    needs: [test, static-analysis, security-scan, load-test, image]
+    if: always()
     runs-on: ubuntu-latest
-    needs: [test, static-analysis, security-scan, load-test]
-    if: always() && github.event_name == 'workflow_dispatch' && (inputs.run_static_analysis || inputs.run_security_scan || inputs.run_load_test)
-    
     steps:
-    - name: Check quality gate status
-      run: |
-        if [[ "${{ needs.test.result }}" != "success" ]]; then
-          echo "❌ Tests failed"
-          exit 1
-        fi
-        if [[ "${{ needs.static-analysis.result }}" != "success" && "${{ needs.static-analysis.result }}" != "skipped" ]]; then
-          echo "❌ Static analysis failed"
-          exit 1
-        fi
-        if [[ "${{ needs.security-scan.result }}" != "success" && "${{ needs.security-scan.result }}" != "skipped" ]]; then
-          echo "❌ Security scan failed"
-          exit 1
-        fi
-        if [[ "${{ needs.load-test.result }}" != "success" && "${{ needs.load-test.result }}" != "skipped" ]]; then
-          echo "❌ Load testing failed"
-          exit 1
-        fi
-        echo "✅ All quality gates passed"
+      - name: Check each expected result
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+          REQUIRE_SNYK: ${{ github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]') }}
+          REQUIRE_LOAD: ${{ github.event_name == 'schedule' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref_type == 'tag')) || (github.event_name == 'workflow_dispatch' && inputs.run_load_test) }}
+        run: |
+          node <<'JS'
+          const results = JSON.parse(process.env.RESULTS);
+          const expected = {
+            test: 'success',
+            'static-analysis': 'success',
+            image: 'success',
+            'security-scan': process.env.REQUIRE_SNYK === 'true' ? 'success' : 'skipped',
+            'load-test': process.env.REQUIRE_LOAD === 'true' ? 'success' : 'skipped'
+          };
+          for (const [job, required] of Object.entries(expected)) {
+            const actual = results[job]?.result;
+            console.log(job, actual);
+            if (actual !== required) {
+              console.error('::error::' + job + ' expected ' + required + ', got ' + actual);
+              process.exitCode = 1;
+            }
+          }
+          JS
+
+  publish:
+    name: Publish scanned images
+    needs: quality-gate
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: candidate-*-${{ github.run_id }}
+          path: candidates
+      - uses: docker/setup-buildx-action@bb05f3f5519dd87d3ba754cc423b652a5edd6d2c
+      - uses: docker/login-action@abd2ef45e78c5afb21d64d4ca52ee8550d9572c7
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish both architectures without rebuilding
+        run: |
+          set -euo pipefail
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          version=${GITHUB_REF_NAME#v}
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.-]+)?$ ]]
+          for flavor in app runtime; do
+            refs=()
+            for arch in amd64 arm64; do
+              docker load -i "candidates/candidate-$flavor-$arch-$GITHUB_RUN_ID/image.tar"
+              ref="$image:sha-$GITHUB_SHA-$flavor-$arch"
+              docker tag "limitmesh:candidate-$flavor-$arch" "$ref"
+              docker push "$ref"
+              refs+=("$ref")
+            done
+            if [[ "$flavor" == runtime ]]; then
+              tags=(-t "$image:runtime-$GITHUB_SHA")
+            else
+              tags=(-t "$image:$version")
+              if [[ "$version" != *-* ]]; then tags+=(-t "$image:${version%.*}"); fi
+            fi
+            docker buildx imagetools create "${tags[@]}" "${refs[@]}"
+          done

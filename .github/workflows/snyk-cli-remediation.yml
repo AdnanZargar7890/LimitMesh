@@ -22,11 +22,9 @@ permissions:
 jobs:
   scan-maven:
     name: Remediate Maven backend
-    # Keep the workflow and engine pinned to the same reviewed, reachable commit.
-    uses: uppnrise/snyk-auto-remediate/.github/workflows/snyk-remediate.reusable.yml@4e2006f18df4f1bf7f8a7914cae69371f56f8e62
+    uses: ./.github/workflows/snyk-remediate.reusable.yml
     with:
       target-branches: main
-      engine-ref: 4e2006f18df4f1bf7f8a7914cae69371f56f8e62
       report-id: maven
       working-directory: .
       package-managers: maven
@@ -46,11 +44,9 @@ jobs:
 
   scan-dashboard:
     name: Remediate npm dashboard
-    # Keep the workflow and engine pinned to the same reviewed, reachable commit.
-    uses: uppnrise/snyk-auto-remediate/.github/workflows/snyk-remediate.reusable.yml@4e2006f18df4f1bf7f8a7914cae69371f56f8e62
+    uses: ./.github/workflows/snyk-remediate.reusable.yml
     with:
       target-branches: main
-      engine-ref: 4e2006f18df4f1bf7f8a7914cae69371f56f8e62
       report-id: dashboard
       working-directory: examples/web-dashboard
       package-managers: npm

@@ -21,6 +21,7 @@ public class LeakyBucket implements RateLimiter {
     private final BlockingQueue<QueuedRequest> requestQueue;
     private final ScheduledExecutorService leakExecutor;
     private final AtomicLong lastLeakTime;
+    @SuppressWarnings("PMD.AvoidUsingVolatile") // Publish independent snapshots across request and worker threads.
     private volatile boolean shutdown = false;
     
     /**
@@ -77,7 +78,9 @@ public class LeakyBucket implements RateLimiter {
 
     @Override
     public synchronized boolean tryConsume(int tokens) {
-        if (tokens <= 0 || shutdown || tokens > getCurrentTokens()) return false;
+        if (tokens <= 0 || shutdown || tokens > getCurrentTokens()) {
+            return false;
+        }
         backlog += tokens;
         return true;
     }
@@ -165,7 +168,7 @@ public class LeakyBucket implements RateLimiter {
         long timeSinceLastLeak = currentTime - lastLeak;
         
         // Calculate how many tokens we can process based on elapsed time
-        double tokensToProcess = (timeSinceLastLeak / 1000.0) * leakRatePerSecond;
+        double tokensToProcess = timeSinceLastLeak / 1000.0 * leakRatePerSecond;
         
         if (tokensToProcess >= 1.0) {
             int tokensProcessed = 0;

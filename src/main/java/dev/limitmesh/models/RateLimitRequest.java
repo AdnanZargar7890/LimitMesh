@@ -23,7 +23,9 @@ public class RateLimitRequest {
     
     private ClientInfo clientInfo;
 
-    public RateLimitRequest() {}
+    public RateLimitRequest() {
+        // For JSON deserialization.
+    }
 
     public RateLimitRequest(String key, Integer tokens) {
         this.key = key;
@@ -46,7 +48,7 @@ public class RateLimitRequest {
     public RateLimitRequest(String key, Integer tokens, ClientInfo clientInfo) {
         this.key = key;
         this.tokens = tokens;
-        this.clientInfo = clientInfo;
+        this.clientInfo = clientInfo == null ? null : clientInfo.copy();
     }
 
     public String getKey() {
@@ -90,11 +92,11 @@ public class RateLimitRequest {
     }
     
     public ClientInfo getClientInfo() {
-        return clientInfo;
+        return clientInfo == null ? null : clientInfo.copy();
     }
     
     public void setClientInfo(ClientInfo clientInfo) {
-        this.clientInfo = clientInfo;
+        this.clientInfo = clientInfo == null ? null : clientInfo.copy();
     }
     
     /**
@@ -102,6 +104,14 @@ public class RateLimitRequest {
      * Can be provided explicitly or will be extracted from HTTP headers.
      */
     public static class ClientInfo {
+        private ClientInfo copy() {
+            var result = new ClientInfo(sourceIP, countryCode, region);
+            result.city = city;
+            result.timezone = timezone;
+            result.setHeaders(headers);
+            return result;
+        }
+
         private String sourceIP;
         private String countryCode;     // Explicit country code (e.g., from CDN headers)
         private String region;          // Explicit region (e.g., from CDN headers)
@@ -109,7 +119,9 @@ public class RateLimitRequest {
         private String timezone;        // Explicit timezone (e.g., from CDN headers)
         private Map<String, String> headers;  // Additional headers for geo detection
         
-        public ClientInfo() {}
+        public ClientInfo() {
+            // For JSON deserialization.
+        }
         
         public ClientInfo(String sourceIP) {
             this.sourceIP = sourceIP;
@@ -167,7 +179,7 @@ public class RateLimitRequest {
         }
         
         public void setHeaders(Map<String, String> headers) {
-            this.headers = headers;
+            this.headers = headers == null ? null : Map.copyOf(headers);
         }
     }
 }

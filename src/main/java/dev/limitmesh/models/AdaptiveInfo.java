@@ -13,12 +13,14 @@ public class AdaptiveInfo {
     private Instant adjustmentTimestamp;
     private String nextEvaluationIn;
     
-    public AdaptiveInfo() {}
+    public AdaptiveInfo() {
+        // For JSON deserialization.
+    }
     
     public AdaptiveInfo(OriginalLimits originalLimits, CurrentLimits currentLimits, 
                        String adaptationReason, Instant adjustmentTimestamp, String nextEvaluationIn) {
-        this.originalLimits = originalLimits;
-        this.currentLimits = currentLimits;
+        this.originalLimits = originalLimits == null ? null : new OriginalLimits(originalLimits.capacity, originalLimits.refillRate);
+        this.currentLimits = currentLimits == null ? null : new CurrentLimits(currentLimits.capacity, currentLimits.refillRate);
         this.adaptationReason = adaptationReason;
         this.adjustmentTimestamp = adjustmentTimestamp;
         this.nextEvaluationIn = nextEvaluationIn;
@@ -26,19 +28,19 @@ public class AdaptiveInfo {
     
     // Getters and Setters
     public OriginalLimits getOriginalLimits() {
-        return originalLimits;
+        return originalLimits == null ? null : new OriginalLimits(originalLimits.capacity, originalLimits.refillRate);
     }
     
     public void setOriginalLimits(OriginalLimits originalLimits) {
-        this.originalLimits = originalLimits;
+        this.originalLimits = originalLimits == null ? null : new OriginalLimits(originalLimits.capacity, originalLimits.refillRate);
     }
     
     public CurrentLimits getCurrentLimits() {
-        return currentLimits;
+        return currentLimits == null ? null : new CurrentLimits(currentLimits.capacity, currentLimits.refillRate);
     }
     
     public void setCurrentLimits(CurrentLimits currentLimits) {
-        this.currentLimits = currentLimits;
+        this.currentLimits = currentLimits == null ? null : new CurrentLimits(currentLimits.capacity, currentLimits.refillRate);
     }
     
     public String getAdaptationReason() {
@@ -69,7 +71,9 @@ public class AdaptiveInfo {
         private int capacity;
         private int refillRate;
         
-        public OriginalLimits() {}
+        public OriginalLimits() {
+            // For JSON deserialization.
+        }
         
         public OriginalLimits(int capacity, int refillRate) {
             this.capacity = capacity;
@@ -97,7 +101,9 @@ public class AdaptiveInfo {
         private int capacity;
         private int refillRate;
         
-        public CurrentLimits() {}
+        public CurrentLimits() {
+            // For JSON deserialization.
+        }
         
         public CurrentLimits(int capacity, int refillRate) {
             this.capacity = capacity;

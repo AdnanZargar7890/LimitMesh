@@ -49,7 +49,7 @@ public class CompositeRateLimiterService {
                     || limit.getAlgorithm() == RateLimitAlgorithm.COMPOSITE) {
                 throw new IllegalArgumentException("Invalid limit");
             }
-            Double weight = config.getWeights() == null ? limit.getWeight()
+            Double weight = config.getWeights() == null ? Double.valueOf(limit.getWeight())
                 : config.getWeights().getOrDefault(limit.getName(), limit.getWeight());
             if (weight == null || !Double.isFinite(weight) || weight <= 0 || weights.put(limit.getName(), weight) != null) {
                 throw new IllegalArgumentException("Invalid weight or duplicate component");
@@ -102,8 +102,12 @@ public class CompositeRateLimiterService {
         long now = System.currentTimeMillis();
         if (now >= nextCleanup) {
             lastUse.entrySet().removeIf(entry -> {
-                if (now - entry.getValue() < Math.max(60000L, 1000L * entry.getKey().capacity() / entry.getKey().rate())) return false;
-                if (local.remove(entry.getKey()) instanceof LeakyBucket bucket) bucket.shutdown();
+                if (now - entry.getValue() < Math.max(60000L, 1000L * entry.getKey().capacity() / entry.getKey().rate())) {
+                    return false;
+                }
+                if (local.remove(entry.getKey()) instanceof LeakyBucket bucket) {
+                    bucket.shutdown();
+                }
                 return true;
             });
             nextCleanup = now + 60000;

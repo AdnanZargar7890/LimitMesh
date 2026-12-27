@@ -20,6 +20,7 @@ public class LimitMeshService {
     private final ConfigurationResolver configurationResolver;
     private final RateLimiterBackend primaryBackend;
     private final RateLimiterBackend fallbackBackend;
+    @SuppressWarnings("PMD.AvoidUsingVolatile") // Publish independent snapshots across request and worker threads.
     private volatile boolean usingFallback = false;
     
     @Autowired
@@ -51,10 +52,10 @@ public class LimitMeshService {
         try {
             RateLimiter rateLimiter = backend.getRateLimiter(key, config);
             boolean allowed = rateLimiter.tryConsume(tokens);
-            usingFallback = backend == fallbackBackend;
+            usingFallback = java.util.Objects.equals(backend, fallbackBackend);
             return allowed;
         } catch (RuntimeException ex) {
-            if (backend != fallbackBackend) {
+            if (!java.util.Objects.equals(backend, fallbackBackend)) {
                 usingFallback = true;
                 try {
                     RateLimiter fallbackLimiter = fallbackBackend.getRateLimiter(key, config);

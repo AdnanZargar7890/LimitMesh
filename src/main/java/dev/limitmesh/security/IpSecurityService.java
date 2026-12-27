@@ -57,12 +57,8 @@ public class IpSecurityService {
         }
 
         // If whitelist is configured and not empty, only allow whitelisted IPs
-        if (!securityConfiguration.getIp().getWhitelist().isEmpty()) {
-            return containsIp(securityConfiguration.getIp().getWhitelist(), ipAddress);
-        }
-
-        // If no whitelist configured, allow all IPs not in blacklist
-        return true;
+        return securityConfiguration.getIp().getWhitelist().isEmpty()
+            || containsIp(securityConfiguration.getIp().getWhitelist(), ipAddress);
     }
 
     /**
@@ -147,11 +143,13 @@ public class IpSecurityService {
         int zerosToFill = 8 - head.size() - tail.size();
         int index = 0;
         for (String group : head) {
-            groups[index++] = Integer.parseInt(group, 16);
+            groups[index] = Integer.parseInt(group, 16);
+            index++;
         }
         index += zerosToFill;
         for (String group : tail) {
-            groups[index++] = Integer.parseInt(group, 16);
+            groups[index] = Integer.parseInt(group, 16);
+            index++;
         }
 
         // Mirrors Inet6Address#getHostAddress(): an IPv4-mapped address

@@ -58,13 +58,19 @@ public class CredentialStore {
     }
 
     public Credential authenticate(String secret) {
-        if (secret == null || !secret.matches("lm_[a-f0-9]{32}_[A-Za-z0-9_-]{43}")) return null;
+        if (secret == null || !secret.matches("lm_[a-f0-9]{32}_[A-Za-z0-9_-]{43}")) {
+            return null;
+        }
         String id = secret.substring(3, 35);
         String stored = redis.<String, String>opsForHash().get(KEYS, id);
-        if (stored == null) return null;
+        if (stored == null) {
+            return null;
+        }
         Stored entry = mapper.readValue(stored, Stored.class);
         Credential key = entry.credential();
-        if (!key.active() || (key.expiresAt() != null && !key.expiresAt().isAfter(Instant.now()))) return null;
+        if (!key.active() || (key.expiresAt() != null && !key.expiresAt().isAfter(Instant.now()))) {
+            return null;
+        }
         return MessageDigest.isEqual(HexFormat.of().parseHex(entry.digest()), HexFormat.of().parseHex(digest(secret)))
             ? key : null;
     }
@@ -78,7 +84,9 @@ public class CredentialStore {
     public Issued issue(String name, String tenant, Tier tier, int capacity, int rate, Instant expiry) {
         if (name == null || name.isBlank() || name.length() > 100 || tenant == null
                 || !tenant.matches("[a-zA-Z0-9_-]{1,64}") || tier == null || capacity <= 0 || rate <= 0
-                || (expiry != null && !expiry.isAfter(Instant.now()))) throw new IllegalArgumentException("Invalid key");
+                || (expiry != null && !expiry.isAfter(Instant.now()))) {
+                    throw new IllegalArgumentException("Invalid key");
+                }
         var tenants = redis.<String, String>opsForHash();
         if (!Boolean.TRUE.equals(tenants.putIfAbsent("limitmesh:tiers", tenant, tier.name()))
                 && !tier.name().equals(tenants.get("limitmesh:tiers", tenant))) {
@@ -102,7 +110,9 @@ public class CredentialStore {
 
     public Issued change(String id, String operation) {
         String previous = redis.<String, String>opsForHash().get(KEYS, id);
-        if (previous == null) return null;
+        if (previous == null) {
+            return null;
+        }
         var entry = mapper.readValue(previous, Stored.class);
         var key = entry.credential();
         boolean active = switch (operation) {
@@ -113,7 +123,7 @@ public class CredentialStore {
         };
         var next = new Credential(id, key.name(), key.tenant(), key.tier(), key.capacity(), key.refillRate(),
             key.createdAt(), key.expiresAt(), active);
-        String secret = operation.equals("rotate") ? generate(id) : null;
+        String secret = "rotate".equals(operation) ? generate(id) : null;
         var value = new Stored(next, secret == null ? entry.digest() : digest(secret));
         if (!Long.valueOf(1).equals(redis.execute(REPLACE, List.of(KEYS), id, previous, mapper.writeValueAsString(value)))) {
             return null;

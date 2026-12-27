@@ -65,7 +65,9 @@ public class GeographicRateLimitService {
             
             if (geoLocation == null) {
                 logger.debug("Could not detect geographic location for IP: {}, falling back to standard rate limiting", sourceIP);
-                if (!fallback) return null;
+                if (!fallback) {
+                    return null;
+                }
                 return createFallbackResponse(key, tokens, null, "NO_GEOGRAPHIC_LOCATION_DETECTED");
             }
 
@@ -73,9 +75,13 @@ public class GeographicRateLimitService {
             RateLimitConfig geographicConfig = geographicConfigResolver.resolveGeographicConfig(key, geoLocation);
             
             if (geographicConfig == null) {
-                logger.debug("No geographic rules apply for key: {} location: {}, falling back to standard rate limiting", 
-                           key, geoLocation.getCountryCode());
-                if (!fallback) return null;
+                if (logger.isDebugEnabled()) {
+                    logger.debug("No geographic rules apply for key: {} location: {}, falling back to standard rate limiting",
+                               key, geoLocation.getCountryCode());
+                }
+                if (!fallback) {
+                    return null;
+                }
                 return createFallbackResponse(key, tokens, geoLocation, "NO_GEOGRAPHIC_RULES_APPLY");
             }
 
@@ -93,8 +99,10 @@ public class GeographicRateLimitService {
                                                  geoLocation.getComplianceZone());
                 
                 long processingTime = System.currentTimeMillis() - startTime;
-                logger.debug("Geographic rate limiting completed in {}ms for key: {} location: {} allowed: {}", 
-                            processingTime, key, geoLocation.getCountryCode(), allowed);
+                if (logger.isDebugEnabled()) {
+                    logger.debug("Geographic rate limiting completed in {}ms for key: {} location: {} allowed: {}",
+                                processingTime, key, geoLocation.getCountryCode(), allowed);
+                }
                 
                 return new GeographicRateLimitResponse(key, tokens, allowed, geoLocation, appliedRule, geographicConfig);
             } finally {
@@ -107,7 +115,9 @@ public class GeographicRateLimitService {
         } catch (Exception e) {
             logger.error("Error in geographic rate limiting for key: {} IP: {}", key, sourceIP, e);
             // Fallback to standard rate limiting on error
-            if (!fallback) return null;
+            if (!fallback) {
+                return null;
+            }
                 return createFallbackResponse(key, tokens, null, "ERROR_IN_GEOGRAPHIC_PROCESSING");
         }
     }
@@ -173,7 +183,7 @@ public class GeographicRateLimitService {
      */
     private Map<String, String> mergeHeaders(Map<String, String> primary, Map<String, String> secondary) {
         if (primary == null && secondary == null) {
-            return null;
+            return Map.of();
         }
         if (primary == null) {
             return secondary;
@@ -182,7 +192,7 @@ public class GeographicRateLimitService {
             return primary;
         }
         
-        java.util.Map<String, String> merged = new java.util.HashMap<>(secondary);
+        Map<String, String> merged = new java.util.HashMap<>(secondary);
         merged.putAll(primary); // Primary headers override secondary
         return merged;
     }

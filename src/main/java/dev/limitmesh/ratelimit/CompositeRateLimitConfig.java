@@ -31,9 +31,9 @@ public class CompositeRateLimitConfig {
                                   @JsonProperty("combinationLogic") CombinationLogic combinationLogic,
                                   @JsonProperty("weights") Map<String, Double> weights,
                                   @JsonProperty("hierarchical") boolean hierarchical) {
-        this.limits = limits;
+        this.limits = limits == null ? null : List.copyOf(limits);
         this.combinationLogic = combinationLogic != null ? combinationLogic : CombinationLogic.ALL_MUST_PASS;
-        this.weights = weights;
+        this.weights = weights == null ? null : Map.copyOf(weights);
         this.hierarchical = hierarchical;
     }
     

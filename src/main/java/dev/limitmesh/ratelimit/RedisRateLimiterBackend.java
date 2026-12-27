@@ -45,7 +45,9 @@ public class RedisRateLimiterBackend implements RateLimiterBackend {
     @Override
     public void clear() {
         try (var keys = redisTemplate.scan(scanOptions())) {
-            while (keys.hasNext()) redisTemplate.unlink(keys.next());
+            while (keys.hasNext()) {
+                redisTemplate.unlink(keys.next());
+            }
         } catch (org.springframework.dao.DataAccessException unavailable) {
             org.slf4j.LoggerFactory.getLogger(getClass()).warn("Could not clear Redis budgets", unavailable);
         }

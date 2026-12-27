@@ -56,7 +56,9 @@ public class SharedPolicies {
     public synchronized void refresh() {
         try {
             String value = redis.opsForValue().get(KEY);
-            if (value != null && !value.equals(loaded)) install(value);
+            if (value != null && !value.equals(loaded)) {
+                install(value);
+            }
         } catch (org.springframework.dao.DataAccessException failure) {
             // A stalled primary can leave the shared socket open after Sentinel promotes a replica.
             // Reconnect through Sentinel on the next call. Never replay a quota debit.
@@ -64,7 +66,9 @@ public class SharedPolicies {
                     && factory.getSentinelConfiguration() != null) {
                 factory.resetConnection();
             }
-            org.slf4j.LoggerFactory.getLogger(SharedPolicies.class).warn("Policy refresh failed: {}", failure.getClass().getSimpleName());
+            if (org.slf4j.LoggerFactory.getLogger(SharedPolicies.class).isWarnEnabled()) {
+                org.slf4j.LoggerFactory.getLogger(SharedPolicies.class).warn("Policy refresh failed: {}", failure.getClass().getSimpleName());
+            }
         }
     }
 

@@ -32,7 +32,7 @@ class BasicLoadTest extends Simulation {
   val rateLimitScenario = scenario("Rate Limit Test")
     .exec(http("rate-limit-check")
       .post("/api/ratelimit/check")
-      .body(StringBody("""{"key": "load-test-${__gatlingUserId()}-${__counter()}", "tokens": 1}""")).asJson
+      .body(StringBody(session => s"""{"key": "load-test-${session.userId}", "apiKey": "api-key-1", "tokens": 1}""")).asJson
       .check(status.in(200, 429))
       .check(jsonPath("$.allowed").exists))
 

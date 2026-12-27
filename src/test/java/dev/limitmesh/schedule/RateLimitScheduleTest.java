@@ -66,6 +66,10 @@ class RateLimitScheduleTest {
         assertEquals(config, schedule.getActiveLimits());
         assertEquals(config, schedule.getFallbackLimits());
         assertEquals(transition, schedule.getTransition());
+        assertEquals(transition.hashCode(), schedule.getTransition().hashCode());
+        transition.setRampUpMinutes(99);
+        schedule.getTransition().setRampDownMinutes(99);
+        assertEquals(new TransitionConfig(5, 10), schedule.getTransition());
         assertEquals(10, schedule.getPriority());
         assertFalse(schedule.isEnabled());
     }

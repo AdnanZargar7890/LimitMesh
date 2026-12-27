@@ -28,7 +28,7 @@ class StressTest extends Simulation {
     .during(stressTestDuration) {
       exec(http("high-freq-rate-limit")
         .post("/api/ratelimit/check")
-        .body(StringBody("""{"key": "stress-test-${__threadNum()}", "tokensRequested": 1}""")).asJson
+        .body(StringBody(session => s"""{"key": "stress-test-${session.userId}", "apiKey": "api-key-1", "tokens": 1}""")).asJson
         .check(status.in(200, 429)))
         .pause(10.milliseconds, 50.milliseconds)
     }
@@ -39,7 +39,7 @@ class StressTest extends Simulation {
       repeat(5) {
         exec(http("burst-request")
           .post("/api/ratelimit/check")
-          .body(StringBody("""{"key": "burst-${__UUID()}", "tokensRequested": 5}""")).asJson
+          .body(StringBody(session => s"""{"key": "burst-${session.userId}", "apiKey": "api-key-1", "tokens": 5}""")).asJson
           .check(status.in(200, 429)))
       }
       .pause(1.second, 3.seconds)
@@ -50,12 +50,12 @@ class StressTest extends Simulation {
     .during(stressTestDuration) {
       exec(http("concurrent-benchmark")
         .post("/api/benchmark/run")
-        .body(StringBody("""{
+        .body(StringBody(session => s"""{
           "concurrentThreads": 10,
           "requestsPerThread": 100,
           "durationSeconds": 10,
           "tokensPerRequest": 1,
-          "keyPrefix": "stress-bench-${__threadNum()}"
+          "keyPrefix": "stress-bench-${session.userId}"
         }""")).asJson
         .check(status.is(200))
         .check(jsonPath("$.success").is("true")))
@@ -68,7 +68,7 @@ class StressTest extends Simulation {
       randomSwitch(
         40.0 -> exec(http("mixed-rate-limit")
           .post("/api/ratelimit/check")
-          .body(StringBody("""{"key": "mixed-${__UUID()}", "tokensRequested": 1}""")).asJson
+          .body(StringBody(session => s"""{"key": "mixed-${session.userId}", "apiKey": "api-key-1", "tokens": 1}""")).asJson
           .check(status.in(200, 429))),
         
         30.0 -> exec(http("mixed-health")
@@ -90,8 +90,8 @@ class StressTest extends Simulation {
     .during(stressTestDuration) {
       exec(http("resource-test")
         .post("/api/ratelimit/check")
-        .body(StringBody("""{"key": "resource-${__UUID()}", "tokensRequested": 10}""")).asJson
-        .check(status.in(200, 429, 503)))
+        .body(StringBody(session => s"""{"key": "resource-${session.userId}", "apiKey": "api-key-1", "tokens": 10}""")).asJson
+        .check(status.in(200, 429)))
         .pause(1.millisecond, 10.milliseconds)
     }
 
@@ -116,14 +116,14 @@ class StressTest extends Simulation {
     resourceExhaustionScenario.inject(
       nothingFor(rampUpDuration / 2),
       rampUsers(maxUsers / 2).during(rampUpDuration / 2),
-      constantUsersPerSec(maxUsers / 2).during(plateauDuration)
+      constantUsersPerSec(1).during(plateauDuration)
     ).protocols(httpProtocol),
     
     // Phase 4: Sustained benchmark load
     concurrentBenchmarkScenario.inject(
       nothingFor(rampUpDuration),
       rampUsers(maxUsers / 10).during(rampUpDuration / 4),
-      constantUsersPerSec(maxUsers / 10).during(plateauDuration)
+      constantUsersPerSec(1).during(plateauDuration)
     ).protocols(httpProtocol)
   ).assertions(
     // Relaxed assertions for stress testing

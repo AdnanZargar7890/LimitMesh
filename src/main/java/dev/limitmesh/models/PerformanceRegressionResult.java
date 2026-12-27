@@ -49,7 +49,9 @@ public class PerformanceRegressionResult {
         @JsonProperty("successRateThreshold")
         private double successRateThreshold = 5.0; // 5% decrease
 
-        public RegressionThresholds() {}
+        public RegressionThresholds() {
+            // For JSON deserialization.
+        }
 
         // Copy constructor for defensive copying
         public RegressionThresholds(RegressionThresholds other) {
@@ -93,7 +95,9 @@ public class PerformanceRegressionResult {
     }
 
     // Constructors
-    public PerformanceRegressionResult() {}
+    public PerformanceRegressionResult() {
+        // For JSON deserialization.
+    }
 
     public PerformanceRegressionResult(String testName, PerformanceBaseline currentBaseline, 
                                      PerformanceBaseline previousBaseline) {

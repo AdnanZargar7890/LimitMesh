@@ -21,15 +21,9 @@ public class ApiKeyService {
      * @return true if the API key is valid or if API key authentication is disabled, false otherwise
      */
     public boolean isValidApiKey(String apiKey) {
-        if (!securityConfiguration.getApiKeys().isEnabled()) {
-            return true; // API key validation is disabled
-        }
-
-        if (!StringUtils.hasText(apiKey)) {
-            return false; // API key is required when enabled
-        }
-
-        return securityConfiguration.getApiKeys().getValidKeys().contains(apiKey);
+        return !securityConfiguration.getApiKeys().isEnabled()
+            || StringUtils.hasText(apiKey)
+            && securityConfiguration.getApiKeys().getValidKeys().contains(apiKey);
     }
 
     /**

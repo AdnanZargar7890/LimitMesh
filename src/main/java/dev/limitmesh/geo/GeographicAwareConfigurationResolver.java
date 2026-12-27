@@ -26,7 +26,7 @@ public class GeographicAwareConfigurationResolver extends ConfigurationResolver 
     private static final ThreadLocal<GeoLocation> GEOGRAPHIC_CONTEXT = new ThreadLocal<>();
     
     // Cache for geographic-aware configurations
-    private final ConcurrentHashMap<String, RateLimitConfig> geoConfigCache = new ConcurrentHashMap<>();
+    private final java.util.concurrent.ConcurrentMap<String, RateLimitConfig> geoConfigCache = new ConcurrentHashMap<>();
 
     @Autowired
     public GeographicAwareConfigurationResolver(RateLimiterConfiguration configuration,
@@ -71,15 +71,19 @@ public class GeographicAwareConfigurationResolver extends ConfigurationResolver 
             RateLimitConfig cached = geoConfigCache.get(cacheKey);
             
             if (cached != null) {
-                logger.debug("Geographic configuration found in cache for key: {} location: {}", 
-                           key, geoLocation.getCountryCode());
+                if (logger.isDebugEnabled()) {
+                    logger.debug("Geographic configuration found in cache for key: {} location: {}",
+                               key, geoLocation.getCountryCode());
+                }
                 return cached;
             }
             
             RateLimitConfig geographicConfig = geographicConfigResolver.resolveGeographicConfig(key, geoLocation);
             if (geographicConfig != null) {
-                logger.debug("Using geographic configuration for key: {} location: {} rule: {}", 
-                           key, geoLocation.getCountryCode(), geographicConfig);
+                if (logger.isDebugEnabled()) {
+                    logger.debug("Using geographic configuration for key: {} location: {} rule: {}",
+                               key, geoLocation.getCountryCode(), geographicConfig);
+                }
                 
                 // Cache the geographic configuration
                 geoConfigCache.put(cacheKey, geographicConfig);

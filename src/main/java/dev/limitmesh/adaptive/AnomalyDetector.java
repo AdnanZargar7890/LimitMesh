@@ -66,7 +66,7 @@ public class AnomalyDetector {
         boolean isAnomaly = Math.abs(zScore) > Z_SCORE_THRESHOLD;
         
         String severity = calculateSeverity(zScore);
-        String type = classifyAnomalyType(current, baseline, zScore);
+        String type = classifyAnomalyType(zScore);
         double confidence = Math.min(Math.abs(zScore) / Z_SCORE_THRESHOLD, 1.0);
         
         if (isAnomaly) {
@@ -172,7 +172,7 @@ public class AnomalyDetector {
     /**
      * Classify type of anomaly
      */
-    private String classifyAnomalyType(TrafficStats current, TrafficStats baseline, double zScore) {
+    private String classifyAnomalyType(double zScore) {
         if (Math.abs(zScore) < Z_SCORE_THRESHOLD) {
             return "NONE";
         }

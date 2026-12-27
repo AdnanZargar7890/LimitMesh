@@ -1,144 +1,42 @@
-# CI/CD Pipeline Documentation
+# LimitMesh delivery checks
 
-This document describes the CI/CD pipeline setup for the LimitMesh project.
+[CI/CD Pipeline](.github/workflows/ci-cd.yml) runs on pull requests to main and develop, pushes to those branches, version tags, a nightly schedule at 02:17 UTC and manual dispatches.
 
-## Pipeline Overview
+| Check | PR | main | develop | v* tag | Nightly |
+| --- | --- | --- | --- | --- | --- |
+| Maven verification, JaCoCo, dashboard audit, lint and build | Yes | Yes | Yes | Yes | Yes |
+| SpotBugs and PMD | Yes | Yes | Yes | Yes | Yes |
+| Maven and dashboard Snyk scans | Trusted | Yes | Yes | Yes | Yes |
+| Docker builds and Trivy for AMD64 and ARM64 | Yes | Yes | Yes | Yes | Yes |
+| Gatling basic | No | Yes | No | Yes | Yes |
+| Gatling stress | No | No | No | Yes | Yes |
+| Aggregate quality gate | Yes | Yes | Yes | Yes | Yes |
+| Publish scanned images to GHCR | No | No | No | Yes | No |
 
-The CI/CD pipeline is implemented using GitHub Actions and includes the following stages:
+## What blocks publication
 
-1. **Test & Code Coverage** - Runs all tests and generates code coverage reports
-2. **Static Analysis** - Performs code quality analysis using SpotBugs, PMD, and Checkstyle
-3. **Security Scanning** - Scans dependencies for known vulnerabilities using OWASP
-4. **Docker Build & Push** - Builds and pushes Docker images to GitHub Container Registry
-5. **Quality Gate** - Enforces quality thresholds and fails the build if not met
+- The Maven build requires tests and at least 50% instruction and branch coverage. The dashboard runs npm audit at low severity, lint and a production build. Codecov upload runs on trusted events.
+- SpotBugs at medium priority and above and PMD quickstart findings fail the job. The SpotBugs filter documents the specific shared Spring dependencies. Checkstyle remains an advisory style report.
+- Snyk tests the Maven and dashboard manifests at low severity. Each step preserves its outcome so both reports can be archived. Missing credentials, failed scans and findings fail the final Snyk step. Fork and Dependabot PRs run without repository secrets and skip Snyk and Codecov upload. The push after merge must pass Snyk.
+- [Image validation](.github/workflows/runtime-image.yml) builds native images and scans the exported archives. Trivy blocks fixable vulnerabilities at all severities, including unknown. The existing policy excludes issues with no available fix. Each image has a separate SARIF report. Trusted pushes also upload to GitHub code scanning.
+- The aggregate gate checks every expected job result, including skipped or cancelled required jobs. To enforce this on merges, require **Quality Gate** in the repository ruleset. This workflow does not edit repository settings.
+- Only version tag pushes can publish. Use a tag such as v1.5.1. Release runs additionally build and scan the standalone Java runtime for both architectures. The publication job downloads the scanned archives from the same run, verifies artifact digests through the pinned download action, and publishes without rebuilding. No separate runtime publishing job can race the gate.
 
-## Quality Gates
+## Running and investigating checks
 
-The pipeline enforces the following quality gates:
+Use **Actions → CI/CD Pipeline → Run workflow** for on-demand validation. Both performance scenarios are enabled by default. The additional OWASP option uses NVD_API_KEY and the configured CVSS 7 threshold. Manual runs never publish images.
 
-- **Code Coverage**: Minimum 50% instruction coverage and 50% branch coverage
-- **Tests**: All tests must pass
-- **Static Analysis**: SpotBugs and PMD checks must pass
-- **Security**: No high/critical vulnerabilities (CVSS >= 7)
-- **Build**: Application must compile successfully
+Configure SNYK_TOKEN and CODECOV_TOKEN in GitHub Actions secrets. Inspect test-results, static-analysis, security-scan-results, trivy reports and gatling-reports on the run page. Gatling sends authenticated development requests to a temporary API with Redis. The reports contain measured responses. Inspect the failing job before the aggregate job.
 
-## Workflows
+Reproduce the Java checks locally with Java 21 and Docker available.
 
-### Main CI/CD Pipeline (`.github/workflows/ci-cd.yml`)
-
-Triggered on:
-- Push to `main` or `develop` branches
-- Pull requests to `main` or `develop` branches
-- Manual dispatch
-
-**Jobs:**
-- `test` - Runs tests with Redis service and generates coverage reports
-- `static-analysis` - Runs SpotBugs, PMD, and Checkstyle analysis
-- `security-scan` - Performs OWASP dependency vulnerability scanning
-- `build-and-push` - Builds and pushes Docker images (only on push to main/develop)
-- `quality-gate` - Validates all quality gates
-
-### Pipeline Validation (`.github/workflows/pipeline-test.yml`)
-
-Triggered on:
-- Workflow dispatch
-- Changes to workflow files or pom.xml
-
-Validates that the pipeline configuration is correct and all required tools are properly configured.
-
-## Docker Image
-
-The pipeline builds multi-stage Docker images with:
-- Build stage using `eclipse-temurin:21-jdk`
-- Runtime stage using `eclipse-temurin:21-jre`
-- Non-root user for security
-- Health check configuration
-- Optimized JVM settings for containers
-
-Images are pushed to GitHub Container Registry with tags:
-- `latest` (for main branch)
-- `<branch-name>` (for branch builds)
-- `<branch-name>-<sha>` (for commit-specific builds)
-
-## Security Features
-
-- **Dependency Scanning**: OWASP Dependency Check with CVSS threshold of 7
-- **Container Scanning**: Trivy vulnerability scanner for Docker images
-- **Code Analysis**: SpotBugs static analysis for potential security issues
-- **SARIF Integration**: Security results uploaded to GitHub Security tab
-
-## Coverage Reporting
-
-Code coverage is collected using JaCoCo and can be integrated with external services like Codecov. The pipeline:
-- Generates HTML and XML coverage reports
-- Enforces minimum coverage thresholds
-- Uploads coverage data as artifacts
-- Fails builds that don't meet coverage requirements
-
-## Maven Plugins Configuration
-
-The following plugins are configured in `pom.xml`:
-
-- **JaCoCo** (`jacoco-maven-plugin`): Code coverage analysis
-- **SpotBugs** (`spotbugs-maven-plugin`): Static analysis for bugs
-- **PMD** (`maven-pmd-plugin`): Code quality analysis
-- **Checkstyle** (`maven-checkstyle-plugin`): Code style checking
-- **OWASP** (`dependency-check-maven`): Dependency vulnerability scanning
-
-## Running Locally
-
-To run the same checks locally:
-
-```bash
-# Full build with coverage
-./mvnw clean verify -Pcoverage
-
-# Static analysis
-./mvnw clean compile spotbugs:check pmd:check
-
-# Security scan
-./mvnw org.owasp:dependency-check-maven:check
-
-# Code style check
+```sh
+./mvnw clean verify
+./mvnw clean compile spotbugs:check
+./mvnw pmd:check
 ./mvnw checkstyle:check
 ```
 
-## Pipeline Tests
+## Remediation
 
-The pipeline includes validation tests in `src/test/java/dev/limitmesh/pipeline/`:
-
-- `PipelineValidationTest` - Validates pipeline configuration and file structure
-- `DockerImageTest` - Tests Docker configuration and image requirements
-
-These tests ensure that the CI/CD setup is correct and will work as expected.
-
-## Troubleshooting
-
-### Common Issues
-
-1. **Coverage Threshold Failures**: Ensure new code has adequate test coverage
-2. **Static Analysis Violations**: Fix SpotBugs or PMD reported issues
-3. **Security Vulnerabilities**: Update dependencies or add suppressions to `owasp-suppressions.xml`
-4. **Docker Build Failures**: Check Dockerfile syntax and build context
-
-### Suppressing False Positives
-
-Security scan false positives can be suppressed by adding entries to `owasp-suppressions.xml`:
-
-```xml
-<suppress>
-    <notes>Explanation of why this is a false positive</notes>
-    <packageUrl regex="true">^pkg:maven/group/artifact/.*$</packageUrl>
-    <cve>CVE-YYYY-NNNNN</cve>
-</suppress>
-```
-
-## Future Enhancements
-
-Potential improvements to the pipeline:
-
-- Integration with SonarQube for additional code quality metrics
-- Deployment to staging/production environments
-- Performance testing automation
-- Integration with monitoring and alerting systems
-- Advanced security scanning with additional tools
+[Auto-remediation](.github/workflows/snyk-cli-remediation.yml) uses the [local workflow](.github/workflows/snyk-remediate.reusable.yml) and a [licensed TypeScript engine](scripts/remediate/NOTICE.md) at the triggering commit. Pushes to main produce dry-run reports. Monday at 03:00 UTC and explicit live dispatches can propose fixes via PRs. Live runs manage failure alerts. An optional SNYK_REMEDIATION_PAT allows generated PRs to trigger CI. Review these changes before merging. Remediation reports do not replace the blocking Snyk checks.

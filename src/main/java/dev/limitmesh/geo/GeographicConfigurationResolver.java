@@ -26,7 +26,7 @@ public class GeographicConfigurationResolver {
     private final List<GeographicRateLimitConfig> geographicRules = new ArrayList<>();
     
     // Cache for resolved configurations
-    private final ConcurrentHashMap<String, RateLimitConfig> configCache = new ConcurrentHashMap<>();
+    private final java.util.concurrent.ConcurrentMap<String, RateLimitConfig> configCache = new ConcurrentHashMap<>();
 
     /**
      * Resolve the appropriate geographic rate limit configuration.
@@ -43,7 +43,9 @@ public class GeographicConfigurationResolver {
         // Check cache first
         RateLimitConfig cached = configCache.get(cacheKey);
         if (cached != null) {
-            logger.debug("Geographic configuration found in cache for key: {} location: {}", key, geoLocation.getCountryCode());
+            if (logger.isDebugEnabled()) {
+                logger.debug("Geographic configuration found in cache for key: {} location: {}", key, geoLocation.getCountryCode());
+            }
             return cached;
         }
 
@@ -65,14 +67,18 @@ public class GeographicConfigurationResolver {
                 .toList();
 
         if (applicableRules.isEmpty()) {
-            logger.debug("No geographic rules apply for key: {} location: {}", key, geoLocation.getCountryCode());
+            if (logger.isDebugEnabled()) {
+                logger.debug("No geographic rules apply for key: {} location: {}", key, geoLocation.getCountryCode());
+            }
             return null;
         }
 
         // Return the highest priority rule
         GeographicRateLimitConfig selectedRule = applicableRules.get(0);
-        logger.debug("Selected geographic rule '{}' for key: {} location: {}", 
-                    selectedRule.getName(), key, geoLocation.getCountryCode());
+        if (logger.isDebugEnabled()) {
+            logger.debug("Selected geographic rule '{}' for key: {} location: {}",
+                        selectedRule.getName(), key, geoLocation.getCountryCode());
+        }
         
         return selectedRule.getLimits();
     }
@@ -88,7 +94,9 @@ public class GeographicConfigurationResolver {
         geographicRules.add(rule);
         clearCache(); // Clear cache when rules change
         
-        logger.info("Added geographic rule: {}", rule.getName());
+        if (logger.isInfoEnabled()) {
+            logger.info("Added geographic rule: {}", rule.getName());
+        }
     }
 
     /**
@@ -153,11 +161,7 @@ public class GeographicConfigurationResolver {
         }
 
         // Check compliance zone match
-        if (rule.getComplianceZone() != null && !rule.getComplianceZone().equals(geoLocation.getComplianceZone())) {
-            return false;
-        }
-
-        return true;
+        return rule.getComplianceZone() == null || rule.getComplianceZone().equals(geoLocation.getComplianceZone());
     }
 
     /**

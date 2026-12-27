@@ -1,6 +1,5 @@
 package dev.limitmesh.schedule;
 
-import dev.limitmesh.ratelimit.ConfigurationResolver;
 import dev.limitmesh.ratelimit.RateLimitAlgorithm;
 import dev.limitmesh.ratelimit.RateLimitConfig;
 import dev.limitmesh.util.WildcardPatternMatcher;
@@ -21,7 +20,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
-import java.util.stream.Collectors;
 
 /**
  * Service for managing scheduled rate limit configurations.
@@ -59,12 +57,16 @@ public class ScheduleManagerService {
         for (RateLimitSchedule schedule : activeSchedules) {
             if (schedule.getActiveLimits() != null) {
                 activeScheduleConfigs.put(schedule.getKeyPattern(), schedule.getActiveLimits());
-                logger.debug("Applied active schedule '{}' for pattern '{}'", 
-                    schedule.getName(), schedule.getKeyPattern());
+                if (logger.isDebugEnabled()) {
+                    logger.debug("Applied active schedule '{}' for pattern '{}'",
+                        schedule.getName(), schedule.getKeyPattern());
+                }
             }
         }
         
-        logger.debug("Active schedules: {}", activeSchedules.size());
+        if (logger.isDebugEnabled()) {
+            logger.debug("Active schedules: {}", activeSchedules.size());
+        }
     }
     
     /**
@@ -152,7 +154,9 @@ public class ScheduleManagerService {
             return minutesUntilNext == 0;
             
         } catch (IllegalArgumentException e) {
-            logger.error("Invalid cron expression '{}' for schedule '{}'", cronExpr, schedule.getName(), e);
+            if (logger.isErrorEnabled()) {
+                logger.error("Invalid cron expression '{}' for schedule '{}'", cronExpr, schedule.getName(), e);
+            }
             return false;
         }
     }
@@ -213,7 +217,9 @@ public class ScheduleManagerService {
         
         validateSchedule(schedule);
         schedules.put(schedule.getName(), schedule);
-        logger.info("Created schedule: {}", schedule.getName());
+        if (logger.isInfoEnabled()) {
+            logger.info("Created schedule: {}", schedule.getName());
+        }
     }
     
     /**
@@ -333,7 +339,7 @@ public class ScheduleManagerService {
         }
         
         RateLimitAlgorithm algo = algorithm != null 
-            ? RateLimitAlgorithm.valueOf(algorithm.toUpperCase())
+            ? RateLimitAlgorithm.valueOf(algorithm.toUpperCase(java.util.Locale.ROOT))
             : RateLimitAlgorithm.TOKEN_BUCKET;
             
         return new RateLimitConfig(capacity, refillRate, 60000, algo);

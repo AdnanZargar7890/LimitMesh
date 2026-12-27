@@ -41,9 +41,13 @@ public class AdminAuthConfiguration implements WebMvcConfigurer {
         public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) 
                 throws Exception {
             
-            if ("OPTIONS".equals(request.getMethod())) return true;
+            if ("OPTIONS".equals(request.getMethod())) {
+                return true;
+            }
             if (request.getRequestURI().startsWith("/api/ratelimit/config")
-                    && "GET".equals(request.getMethod())) return true;
+                    && "GET".equals(request.getMethod())) {
+                        return true;
+                    }
             String authHeader = request.getHeader("Authorization");
             
             if (authHeader == null || !authHeader.startsWith("Basic ")) {
@@ -59,8 +63,9 @@ public class AdminAuthConfiguration implements WebMvcConfigurer {
                 if (parts.length == 2 && ADMIN_USERNAME.equals(parts[0]) && !password.isBlank() && password.equals(parts[1])) {
                     return true;
                 }
-            } catch (Exception e) {
-                // Invalid base64 or other parsing error
+            } catch (IllegalArgumentException invalidBase64) {
+                sendUnauthorized(response);
+                return false;
             }
 
             sendUnauthorized(response);

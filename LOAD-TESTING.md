@@ -66,17 +66,9 @@ The project uses [Gatling](https://gatling.io/) for professional-grade load test
 
 #### CI/CD Execution
 
-Load tests are automatically executed in GitHub Actions for:
-- Push events to `main` or `develop` branches
-- Pull requests targeting these branches
+The [CI/CD workflow](CI-CD.md) runs BasicLoadTest on main pushes, version tags and the nightly schedule. Tags and nightly runs also execute StressTest. Manual runs select both by default. Pull requests and develop pushes skip these jobs.
 
-The CI/CD pipeline:
-1. Starts the application with Redis service
-2. Waits for application readiness
-3. Runs basic load tests on all builds
-4. Runs stress tests on main branch only
-5. Stores performance baselines
-6. Uploads test results as artifacts
+The runner starts the packaged service against a temporary Redis instance and verifies a development API key before running Gatling. Requests use the loopback API and a development credential. Never point these workloads at production. The gatling-reports artifact contains measured results. CI does not write sample values to the baseline API.
 
 ## Performance Baselines
 

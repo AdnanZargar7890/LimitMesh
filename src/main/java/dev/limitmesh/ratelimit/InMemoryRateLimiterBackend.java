@@ -17,7 +17,7 @@ import java.util.concurrent.atomic.AtomicLong;
 @Component
 public class InMemoryRateLimiterBackend implements RateLimiterBackend {
     
-    private final ConcurrentHashMap<String, BucketHolder> buckets;
+    private final java.util.concurrent.ConcurrentMap<String, BucketHolder> buckets;
     private final ScheduledExecutorService cleanupExecutor;
     private final long defaultCleanupIntervalMs;
     private final AtomicLong cleanupCounter = new AtomicLong(0);
@@ -26,6 +26,7 @@ public class InMemoryRateLimiterBackend implements RateLimiterBackend {
     private static class BucketHolder {
         final RateLimiter rateLimiter;
         final RateLimitConfig config;
+        @SuppressWarnings("PMD.AvoidUsingVolatile") // Publish independent snapshots across request and worker threads.
         volatile long lastAccessTime;
 
         BucketHolder(RateLimiter rateLimiter, RateLimitConfig config) {
@@ -115,7 +116,7 @@ public class InMemoryRateLimiterBackend implements RateLimiterBackend {
     }
     
     private void startCleanupTask() {
-        ConcurrentHashMap<String, BucketHolder> bucketsToClean = buckets;
+        java.util.concurrent.ConcurrentMap<String, BucketHolder> bucketsToClean = buckets;
         AtomicLong cleanupCounterToUpdate = cleanupCounter;
         AtomicLong lastCleanupTimeToUpdate = lastCleanupTime;
         cleanupExecutor.scheduleWithFixedDelay(
@@ -139,7 +140,7 @@ public class InMemoryRateLimiterBackend implements RateLimiterBackend {
     }
 
     private static void cleanupExpiredBuckets(
-        ConcurrentHashMap<String, BucketHolder> buckets,
+        java.util.concurrent.ConcurrentMap<String, BucketHolder> buckets,
         AtomicLong cleanupCounter,
         AtomicLong lastCleanupTime
     ) {

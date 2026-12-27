@@ -90,9 +90,15 @@ public class RateLimitConfigController {
     @PostMapping("/default")
     public ResponseEntity<String> updateDefaultConfiguration(@RequestBody DefaultConfigRequest request) {
         configuration.update(c -> {
-            if (request.getCapacity() != null) c.setCapacity(request.getCapacity());
-            if (request.getRefillRate() != null) c.setRefillRate(request.getRefillRate());
-            if (request.getCleanupIntervalMs() != null) c.setCleanupIntervalMs(request.getCleanupIntervalMs());
+            if (request.getCapacity() != null) {
+                c.setCapacity(request.getCapacity());
+            }
+            if (request.getRefillRate() != null) {
+                c.setRefillRate(request.getRefillRate());
+            }
+            if (request.getCleanupIntervalMs() != null) {
+                c.setCleanupIntervalMs(request.getCleanupIntervalMs());
+            }
         });
         reloadConfiguration();
         return ResponseEntity.ok("Default configuration updated");

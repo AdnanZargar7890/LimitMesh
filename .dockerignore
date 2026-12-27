@@ -40,3 +40,6 @@ LICENSE.md
 **/node_modules/
 **/dist/
 .env
+
+.github/
+scripts/remediate/

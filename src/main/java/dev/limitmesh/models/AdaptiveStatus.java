@@ -19,8 +19,9 @@ public class AdaptiveStatus {
     
     public AdaptiveStatus(String key, CurrentLimits currentLimits, AdaptiveStatusInfo adaptiveStatus) {
         this.key = key;
-        this.currentLimits = currentLimits;
-        this.adaptiveStatus = adaptiveStatus;
+        this.currentLimits = currentLimits == null ? null : new CurrentLimits(currentLimits.capacity, currentLimits.refillRate);
+        this.adaptiveStatus = adaptiveStatus == null ? null : new AdaptiveStatusInfo(adaptiveStatus.mode, adaptiveStatus.confidence,
+            adaptiveStatus.recommendedLimits, adaptiveStatus.reasoning);
         this.timestamp = Instant.now();
     }
     
@@ -34,19 +35,21 @@ public class AdaptiveStatus {
     }
     
     public CurrentLimits getCurrentLimits() {
-        return currentLimits;
+        return currentLimits == null ? null : new CurrentLimits(currentLimits.capacity, currentLimits.refillRate);
     }
     
     public void setCurrentLimits(CurrentLimits currentLimits) {
-        this.currentLimits = currentLimits;
+        this.currentLimits = currentLimits == null ? null : new CurrentLimits(currentLimits.capacity, currentLimits.refillRate);
     }
     
     public AdaptiveStatusInfo getAdaptiveStatus() {
-        return adaptiveStatus;
+        return adaptiveStatus == null ? null : new AdaptiveStatusInfo(adaptiveStatus.mode, adaptiveStatus.confidence,
+            adaptiveStatus.recommendedLimits, adaptiveStatus.reasoning);
     }
     
     public void setAdaptiveStatus(AdaptiveStatusInfo adaptiveStatus) {
-        this.adaptiveStatus = adaptiveStatus;
+        this.adaptiveStatus = adaptiveStatus == null ? null : new AdaptiveStatusInfo(adaptiveStatus.mode, adaptiveStatus.confidence,
+            adaptiveStatus.recommendedLimits, adaptiveStatus.reasoning);
     }
     
     public Instant getTimestamp() {
@@ -61,7 +64,9 @@ public class AdaptiveStatus {
         private int capacity;
         private int refillRate;
         
-        public CurrentLimits() {}
+        public CurrentLimits() {
+            // For JSON deserialization.
+        }
         
         public CurrentLimits(int capacity, int refillRate) {
             this.capacity = capacity;
@@ -91,13 +96,15 @@ public class AdaptiveStatus {
         private RecommendedLimits recommendedLimits;
         private Map<String, String> reasoning;
         
-        public AdaptiveStatusInfo() {}
+        public AdaptiveStatusInfo() {
+            // For JSON deserialization.
+        }
         
         public AdaptiveStatusInfo(String mode, double confidence, RecommendedLimits recommendedLimits, Map<String, String> reasoning) {
             this.mode = mode;
             this.confidence = confidence;
-            this.recommendedLimits = recommendedLimits;
-            this.reasoning = reasoning;
+            this.recommendedLimits = recommendedLimits == null ? null : new RecommendedLimits(recommendedLimits.capacity, recommendedLimits.refillRate);
+            this.reasoning = reasoning == null ? null : Map.copyOf(reasoning);
         }
         
         public String getMode() {
@@ -117,11 +124,11 @@ public class AdaptiveStatus {
         }
         
         public RecommendedLimits getRecommendedLimits() {
-            return recommendedLimits;
+            return recommendedLimits == null ? null : new RecommendedLimits(recommendedLimits.capacity, recommendedLimits.refillRate);
         }
         
         public void setRecommendedLimits(RecommendedLimits recommendedLimits) {
-            this.recommendedLimits = recommendedLimits;
+            this.recommendedLimits = recommendedLimits == null ? null : new RecommendedLimits(recommendedLimits.capacity, recommendedLimits.refillRate);
         }
         
         public Map<String, String> getReasoning() {
@@ -129,7 +136,7 @@ public class AdaptiveStatus {
         }
         
         public void setReasoning(Map<String, String> reasoning) {
-            this.reasoning = reasoning;
+            this.reasoning = reasoning == null ? null : Map.copyOf(reasoning);
         }
     }
     
@@ -137,7 +144,9 @@ public class AdaptiveStatus {
         private int capacity;
         private int refillRate;
         
-        public RecommendedLimits() {}
+        public RecommendedLimits() {
+            // For JSON deserialization.
+        }
         
         public RecommendedLimits(int capacity, int refillRate) {
             this.capacity = capacity;

@@ -13,7 +13,7 @@ public class SlidingWindow implements RateLimiter {
     private final int capacity;
     private final int refillRate; // For interface compatibility - represents requests per second
     private final long windowSizeMs;
-    private final ConcurrentLinkedDeque<RequestRecord> requests;
+    private final java.util.Deque<RequestRecord> requests;
     private final AtomicInteger currentCount;
     
     private static class RequestRecord {
@@ -39,6 +39,7 @@ public class SlidingWindow implements RateLimiter {
      * @param tokens Number of tokens to consume
      * @return true if tokens were successfully consumed, false otherwise
      */
+    @Override
     public synchronized boolean tryConsume(int tokens) {
         if (tokens <= 0) {
             return false;
@@ -76,6 +77,7 @@ public class SlidingWindow implements RateLimiter {
      * This is equivalent to getCurrentTokens() in TokenBucket but inverted
      * (shows used rather than available).
      */
+    @Override
     public int getCurrentTokens() {
         long currentTime = System.currentTimeMillis();
         synchronized (this) {
@@ -87,6 +89,7 @@ public class SlidingWindow implements RateLimiter {
     /**
      * Get the maximum capacity.
      */
+    @Override
     public int getCapacity() {
         return capacity;
     }
@@ -94,6 +97,7 @@ public class SlidingWindow implements RateLimiter {
     /**
      * Get the refill rate (for compatibility).
      */
+    @Override
     public int getRefillRate() {
         return refillRate;
     }
@@ -120,6 +124,7 @@ public class SlidingWindow implements RateLimiter {
      * For compatibility with TokenBucket interface.
      * Returns the last cleanup time as current time.
      */
+    @Override
     public long getLastRefillTime() {
         return System.currentTimeMillis();
     }

@@ -112,11 +112,11 @@ public class RateLimitSchedule {
     }
     
     public TransitionConfig getTransition() {
-        return transition;
+        return copyTransition(transition);
     }
     
     public void setTransition(TransitionConfig transition) {
-        this.transition = transition;
+        this.transition = copyTransition(transition);
     }
     
     public int getPriority() {
@@ -148,5 +148,8 @@ public class RateLimitSchedule {
                 ", priority=" + priority +
                 ", enabled=" + enabled +
                 '}';
+    }
+    private static TransitionConfig copyTransition(TransitionConfig value) {
+        return value == null ? null : new TransitionConfig(value.getRampUpMinutes(), value.getRampDownMinutes());
     }
 }

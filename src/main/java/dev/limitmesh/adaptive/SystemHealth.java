@@ -3,7 +3,7 @@ package dev.limitmesh.adaptive;
 /**
  * System health metrics for adaptive rate limiting decisions
  */
-public class SystemHealth {
+public final class SystemHealth {
     
     private double cpuUtilization;
     private double memoryUtilization;

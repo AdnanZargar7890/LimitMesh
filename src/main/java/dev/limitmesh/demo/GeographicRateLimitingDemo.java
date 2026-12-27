@@ -67,8 +67,10 @@ public class GeographicRateLimitingDemo {
             defaultRule.setPriority(10); // Lowest priority
             geographicConfigResolver.addGeographicRule(defaultRule);
 
-            logger.info("Successfully initialized {} geographic rate limiting rules", 
-                      geographicConfigResolver.getAllGeographicRules().size());
+            if (logger.isInfoEnabled()) {
+                logger.info("Successfully initialized {} geographic rate limiting rules",
+                          geographicConfigResolver.getAllGeographicRules().size());
+            }
 
             // Demonstrate functionality with some test scenarios
             demonstrateGeographicRateLimiting();
@@ -88,12 +90,14 @@ public class GeographicRateLimitingDemo {
         germanyHeaders.put("CF-IPCity", "Berlin");
 
         GeographicRateLimitResponse germanyResponse = geographicRateLimitService.checkGeographicRateLimit(
-            "api:user:123", "92.168.1.100", 5, germanyHeaders);
+            "api:user:123", java.net.InetAddress.getLoopbackAddress().getHostAddress(), 5, germanyHeaders);
 
-        logger.info("Germany test - Allowed: {}, Applied Rule: {}, Capacity: {}", 
-                   germanyResponse.isAllowed(), 
-                   germanyResponse.getAppliedRule(),
-                   germanyResponse.getAppliedLimits() != null ? germanyResponse.getAppliedLimits().getCapacity() : "N/A");
+        if (logger.isInfoEnabled()) {
+            logger.info("Germany test - Allowed: {}, Applied Rule: {}, Capacity: {}",
+                       germanyResponse.isAllowed(),
+                       germanyResponse.getAppliedRule(),
+                       germanyResponse.getAppliedLimits() != null ? germanyResponse.getAppliedLimits().getCapacity() : "N/A");
+        }
 
         // Test scenario 2: AWS CloudFront headers from US
         Map<String, String> usHeaders = new HashMap<>();
@@ -101,23 +105,27 @@ public class GeographicRateLimitingDemo {
         usHeaders.put("CloudFront-Viewer-Country-Region", "CA");
 
         GeographicRateLimitResponse usResponse = geographicRateLimitService.checkGeographicRateLimit(
-            "api:user:456", "73.162.1.100", 5, usHeaders);
+            "api:user:456", java.net.InetAddress.getLoopbackAddress().getHostAddress(), 5, usHeaders);
 
-        logger.info("US test - Allowed: {}, Applied Rule: {}, Capacity: {}", 
-                   usResponse.isAllowed(), 
-                   usResponse.getAppliedRule(),
-                   usResponse.getAppliedLimits() != null ? usResponse.getAppliedLimits().getCapacity() : "N/A");
+        if (logger.isInfoEnabled()) {
+            logger.info("US test - Allowed: {}, Applied Rule: {}, Capacity: {}",
+                       usResponse.isAllowed(),
+                       usResponse.getAppliedRule(),
+                       usResponse.getAppliedLimits() != null ? usResponse.getAppliedLimits().getCapacity() : "N/A");
+        }
 
         // Test scenario 3: No geographic headers (should use IP-based detection)
         Map<String, String> noHeaders = new HashMap<>();
 
         GeographicRateLimitResponse noHeadersResponse = geographicRateLimitService.checkGeographicRateLimit(
-            "api:user:789", "127.0.0.1", 5, noHeaders);
+            "api:user:789", java.net.InetAddress.getLoopbackAddress().getHostAddress(), 5, noHeaders);
 
-        logger.info("Local IP test - Allowed: {}, Applied Rule: {}, Fallback Reason: {}", 
-                   noHeadersResponse.isAllowed(), 
-                   noHeadersResponse.getAppliedRule(),
-                   noHeadersResponse.getFallbackReason());
+        if (logger.isInfoEnabled()) {
+            logger.info("Local IP test - Allowed: {}, Applied Rule: {}, Fallback Reason: {}",
+                       noHeadersResponse.isAllowed(),
+                       noHeadersResponse.getAppliedRule(),
+                       noHeadersResponse.getFallbackReason());
+        }
 
         // Test scenario 4: Generic headers from Canada
         Map<String, String> canadaHeaders = new HashMap<>();
@@ -125,12 +133,14 @@ public class GeographicRateLimitingDemo {
         canadaHeaders.put("X-Region", "NA");
 
         GeographicRateLimitResponse canadaResponse = geographicRateLimitService.checkGeographicRateLimit(
-            "api:user:999", "142.168.1.100", 5, canadaHeaders);
+            "api:user:999", java.net.InetAddress.getLoopbackAddress().getHostAddress(), 5, canadaHeaders);
 
-        logger.info("Canada test - Allowed: {}, Applied Rule: {}, Capacity: {}", 
-                   canadaResponse.isAllowed(), 
-                   canadaResponse.getAppliedRule(),
-                   canadaResponse.getAppliedLimits() != null ? canadaResponse.getAppliedLimits().getCapacity() : "N/A");
+        if (logger.isInfoEnabled()) {
+            logger.info("Canada test - Allowed: {}, Applied Rule: {}, Capacity: {}",
+                       canadaResponse.isAllowed(),
+                       canadaResponse.getAppliedRule(),
+                       canadaResponse.getAppliedLimits() != null ? canadaResponse.getAppliedLimits().getCapacity() : "N/A");
+        }
 
         logger.info("Geographic rate limiting demonstration completed!");
     }

@@ -14,7 +14,8 @@ public class RateLimitResponse {
         this.key = key;
         this.tokensRequested = tokensRequested;
         this.allowed = allowed;
-        this.adaptiveInfo = adaptiveInfo;
+        this.adaptiveInfo = adaptiveInfo == null ? null : new AdaptiveInfo(adaptiveInfo.getOriginalLimits(), adaptiveInfo.getCurrentLimits(),
+            adaptiveInfo.getAdaptationReason(), adaptiveInfo.getAdjustmentTimestamp(), adaptiveInfo.getNextEvaluationIn());
     }
 
     public String getKey() {
@@ -30,6 +31,7 @@ public class RateLimitResponse {
     }
 
     public AdaptiveInfo getAdaptiveInfo() {
-        return adaptiveInfo;
+        return adaptiveInfo == null ? null : new AdaptiveInfo(adaptiveInfo.getOriginalLimits(), adaptiveInfo.getCurrentLimits(),
+            adaptiveInfo.getAdaptationReason(), adaptiveInfo.getAdjustmentTimestamp(), adaptiveInfo.getNextEvaluationIn());
     }
 }

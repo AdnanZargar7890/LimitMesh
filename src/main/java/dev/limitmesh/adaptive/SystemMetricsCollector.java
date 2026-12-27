@@ -59,15 +59,19 @@ public class SystemMetricsCollector {
         
         // Reduce limits if system is under stress
         if (health.getCpuUtilization() > 0.8 || health.getResponseTimeP95() > 2000) {
-            logger.warn("System under stress - CPU: {}%, Response Time P95: {}ms", 
-                       health.getCpuUtilization() * 100, health.getResponseTimeP95());
+            if (logger.isWarnEnabled()) {
+                logger.warn("System under stress - CPU: {}%, Response Time P95: {}ms",
+                           health.getCpuUtilization() * 100, health.getResponseTimeP95());
+            }
             return AdaptationSignal.REDUCE_LIMITS;
         } 
         
         // Increase limits if system has capacity
         if (health.getCpuUtilization() < 0.3 && health.getErrorRate() < 0.001) {
-            logger.info("System has capacity - CPU: {}%, Error Rate: {}", 
-                       health.getCpuUtilization() * 100, health.getErrorRate());
+            if (logger.isInfoEnabled()) {
+                logger.info("System has capacity - CPU: {}%, Error Rate: {}",
+                           health.getCpuUtilization() * 100, health.getErrorRate());
+            }
             return AdaptationSignal.INCREASE_LIMITS;
         }
         
@@ -156,7 +160,7 @@ public class SystemMetricsCollector {
         try {
             return (long) meterRegistry.find("http.server.requests").counters()
                 .stream()
-                .mapToDouble(counter -> counter.count())
+                .mapToDouble(io.micrometer.core.instrument.Counter::count)
                 .sum();
         } catch (Exception e) {
             return 0;
@@ -171,7 +175,7 @@ public class SystemMetricsCollector {
                     .tag("status", String.valueOf(status))
                     .counters()
                     .stream()
-                    .mapToDouble(counter -> counter.count())
+                    .mapToDouble(io.micrometer.core.instrument.Counter::count)
                     .sum();
             }
             return errorRequests;
@@ -189,7 +193,7 @@ public class SystemMetricsCollector {
             if (contributor instanceof HealthIndicator) {
                 HealthIndicator redisHealth = (HealthIndicator) contributor;
                 Health health = redisHealth.health();
-                return health.getStatus().equals(Status.UP);
+                return health != null && Status.UP.equals(health.getStatus());
             }
         } catch (Exception e) {
             logger.debug("Could not retrieve Redis health status", e);

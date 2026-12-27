@@ -21,7 +21,9 @@ public class AdminLimitRequest {
     
     private RateLimitAlgorithm algorithm;
 
-    public AdminLimitRequest() {}
+    public AdminLimitRequest() {
+        // For JSON deserialization.
+    }
 
     public AdminLimitRequest(Integer capacity, Integer refillRate, Long cleanupIntervalMs, RateLimitAlgorithm algorithm) {
         this.capacity = capacity;

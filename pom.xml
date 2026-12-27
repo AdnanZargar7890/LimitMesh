@@ -300,13 +300,12 @@
                 </configuration>
             </plugin>
 
-            <!-- Gatling Load Testing - Disabled for CI/CD, run manually with: mvn gatling:test -->
+            <!-- Gatling simulations are selected explicitly in CI or on the command line. -->
             <plugin>
                 <groupId>io.gatling</groupId>
                 <artifactId>gatling-maven-plugin</artifactId>
                 <version>4.21.11</version>
                 <configuration>
-                    <simulationClass>dev.limitmesh.loadtest.BasicLoadTest</simulationClass>
                     <jvmArgs>
                         <jvmArg>-Xmx1G</jvmArg>
                         <jvmArg>-Xms512M</jvmArg>

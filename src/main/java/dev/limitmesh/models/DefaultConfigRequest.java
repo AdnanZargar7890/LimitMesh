@@ -5,7 +5,9 @@ public class DefaultConfigRequest {
     private Integer refillRate;
     private Long cleanupIntervalMs;
 
-    public DefaultConfigRequest() {}
+    public DefaultConfigRequest() {
+        // For JSON deserialization.
+    }
 
     public DefaultConfigRequest(Integer capacity, Integer refillRate, Long cleanupIntervalMs) {
         this.capacity = capacity;

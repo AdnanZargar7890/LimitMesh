@@ -29,7 +29,9 @@ public class BenchmarkRequest {
     
     private String keyPrefix = "benchmark";
     
-    public BenchmarkRequest() {}
+    public BenchmarkRequest() {
+        // For JSON deserialization.
+    }
     
     public BenchmarkRequest(Integer concurrentThreads, Long requestsPerThread, 
                           Integer durationSeconds, Integer tokensPerRequest) {

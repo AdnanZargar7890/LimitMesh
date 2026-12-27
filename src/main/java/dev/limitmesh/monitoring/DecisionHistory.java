@@ -20,7 +20,7 @@ import tools.jackson.databind.json.JsonMapper;
 @Component
 @Order(2)
 @ConditionalOnProperty(name = "ratelimiter.redis.enabled", havingValue = "true", matchIfMissing = true)
-public class DecisionHistory extends OncePerRequestFilter {
+public final class DecisionHistory extends OncePerRequestFilter {
     private static final String PREFIX = "limitmesh:{history}:";
     private static final DefaultRedisScript<Long> RECORD = new DefaultRedisScript<>("""
         redis.call('HINCRBY', KEYS[1], ARGV[1], 1)
@@ -45,7 +45,7 @@ public class DecisionHistory extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        return redis == null || !request.getRequestURI().equals("/api/ratelimit/check");
+        return redis == null || !"/api/ratelimit/check".equals(request.getRequestURI());
     }
 
     @Override
@@ -54,7 +54,9 @@ public class DecisionHistory extends OncePerRequestFilter {
         long start = System.nanoTime();
         chain.doFilter(request, response);
         int status = response.getStatus();
-        if (status != 200 && status != 429) return;
+        if (status != 200 && status != 429) {
+            return;
+        }
         long duration = (System.nanoTime() - start) / 1_000_000;
         String id = (String) request.getAttribute("limitmesh.credential");
         Instant now = Instant.now();
@@ -74,14 +76,18 @@ public class DecisionHistory extends OncePerRequestFilter {
     }
 
     public List<Hour> hours(int count) {
-        if (count < 1 || count > 720) throw new IllegalArgumentException("Invalid time range");
+        if (count < 1 || count > 720) {
+            throw new IllegalArgumentException("Invalid time range");
+        }
         long end = Instant.now().getEpochSecond() / 3600;
         var rows = new java.util.ArrayList<Hour>();
         for (long hour = end - count + 1; hour <= end; hour++) {
             Map<String, String> row = redis.<String, String>opsForHash().entries(PREFIX + hour);
-            if (!row.isEmpty()) rows.add(new Hour(Instant.ofEpochSecond(hour * 3600),
+            if (!row.isEmpty()) {
+                rows.add(new Hour(Instant.ofEpochSecond(hour * 3600),
                 Long.parseLong(row.getOrDefault("allowed", "0")), Long.parseLong(row.getOrDefault("denied", "0")),
                 Long.parseLong(row.getOrDefault("duration", "0"))));
+            }
         }
         return rows;
     }

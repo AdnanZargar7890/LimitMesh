@@ -163,11 +163,13 @@ public class AdaptiveRateLimitEngine {
         
         adaptedLimits.put(key, adapted);
         
-        logger.info("Applied adaptation for key {}: capacity {} -> {}, refillRate {} -> {}, confidence: {}", 
-                   key, 
-                   originalConfig.getCapacity(), newCapacity,
-                   originalConfig.getRefillRate(), newRefillRate,
-                   decision.getConfidence());
+        if (logger.isInfoEnabled()) {
+            logger.info("Applied adaptation for key {}: capacity {} -> {}, refillRate {} -> {}, confidence: {}",
+                       key,
+                       originalConfig.getCapacity(), newCapacity,
+                       originalConfig.getRefillRate(), newRefillRate,
+                       decision.getConfidence());
+        }
     }
     
     /**

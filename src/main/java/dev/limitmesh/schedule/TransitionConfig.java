@@ -34,6 +34,17 @@ public class TransitionConfig {
     }
     
     @Override
+    public boolean equals(Object other) {
+        return other instanceof TransitionConfig that
+            && rampUpMinutes == that.rampUpMinutes && rampDownMinutes == that.rampDownMinutes;
+    }
+
+    @Override
+    public int hashCode() {
+        return java.util.Objects.hash(rampUpMinutes, rampDownMinutes);
+    }
+
+    @Override
     public String toString() {
         return "TransitionConfig{" +
                 "rampUpMinutes=" + rampUpMinutes +

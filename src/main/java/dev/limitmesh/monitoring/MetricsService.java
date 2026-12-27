@@ -27,6 +27,7 @@ public class MetricsService implements ApplicationListener<ContextClosedEvent> {
     private final AtomicLong totalBucketCreations = new AtomicLong(0);
     private final AtomicLong totalBucketCleanups = new AtomicLong(0);
     private final AtomicLong totalProcessingTimeMs = new AtomicLong(0);
+    @SuppressWarnings("PMD.AvoidUsingVolatile") // Publish independent snapshots across request and worker threads.
     private volatile boolean redisConnected = false;
     // Set as soon as the application context begins closing, so the scheduled
     // health check stops running before Spring's Lifecycle beans (e.g. the
@@ -36,11 +37,12 @@ public class MetricsService implements ApplicationListener<ContextClosedEvent> {
     private ScheduledExecutorService healthCheckExecutor;
     private RedisConnectionFactory redisConnectionFactory;
 
-    private static class KeyMetricsData {
+    private static final class KeyMetricsData {
         final AtomicLong allowedRequests = new AtomicLong(0);
         final AtomicLong deniedRequests = new AtomicLong(0);
         final AtomicLong bucketCreations = new AtomicLong(0);
         final AtomicLong totalProcessingTime = new AtomicLong(0);
+        @SuppressWarnings("PMD.AvoidUsingVolatile") // Publish independent snapshots across request and worker threads.
         volatile long lastAccessTime = System.currentTimeMillis();
 
         void updateAccessTime() {
@@ -88,14 +90,18 @@ public class MetricsService implements ApplicationListener<ContextClosedEvent> {
                     // operational Redis outage: log it quietly and stop
                     // polling a factory that will not recover without an
                     // explicit start().
-                    logger.info("Redis connection factory has been stopped; halting health checks: {}",
-                            e.getMessage());
+                    if (logger.isInfoEnabled()) {
+                        logger.info("Redis connection factory has been stopped; halting health checks: {}",
+                                e.getMessage());
+                    }
                     setRedisConnected(false);
                     stopHealthCheck();
                     return;
                 }
                 if (redisConnected) {
-                    logger.error("Redis connection lost: {}", e.getMessage());
+                    if (logger.isErrorEnabled()) {
+                        logger.error("Redis connection lost: {}", e.getMessage());
+                    }
                 }
                 setRedisConnected(false);
             }
@@ -155,8 +161,10 @@ public class MetricsService implements ApplicationListener<ContextClosedEvent> {
         data.updateAccessTime();
         totalAllowedRequests.incrementAndGet();
         
-        logger.debug("Recorded allowed request for key={}, total_allowed={}", 
-                key, totalAllowedRequests.get());
+        if (logger.isDebugEnabled()) {
+            logger.debug("Recorded allowed request for key={}, total_allowed={}",
+                    key, totalAllowedRequests.get());
+        }
     }
 
     public void recordDeniedRequest(String key) {
@@ -165,8 +173,10 @@ public class MetricsService implements ApplicationListener<ContextClosedEvent> {
         data.updateAccessTime();
         totalDeniedRequests.incrementAndGet();
         
-        logger.info("Recorded denied request for key={}, total_denied={}, denied_ratio={}%", 
-                key, totalDeniedRequests.get(), calculateDeniedRatio());
+        if (logger.isInfoEnabled()) {
+            logger.info("Recorded denied request for key={}, total_denied={}, denied_ratio={}%",
+                    key, totalDeniedRequests.get(), calculateDeniedRatio());
+        }
     }
 
     public void recordBucketCreation(String key) {
@@ -175,15 +185,19 @@ public class MetricsService implements ApplicationListener<ContextClosedEvent> {
         data.updateAccessTime();
         totalBucketCreations.incrementAndGet();
         
-        logger.info("New bucket created for key={}, total_buckets_created={}", 
-                key, totalBucketCreations.get());
+        if (logger.isInfoEnabled()) {
+            logger.info("New bucket created for key={}, total_buckets_created={}",
+                    key, totalBucketCreations.get());
+        }
     }
 
     public void recordBucketCleanup(int cleanedCount) {
         totalBucketCleanups.addAndGet(cleanedCount);
         
-        logger.info("Bucket cleanup completed: cleaned={}, total_cleanups={}", 
-                cleanedCount, totalBucketCleanups.get());
+        if (logger.isInfoEnabled()) {
+            logger.info("Bucket cleanup completed: cleaned={}, total_cleanups={}",
+                    cleanedCount, totalBucketCleanups.get());
+        }
     }
 
     public void recordProcessingTime(String key, long processingTimeMs) {

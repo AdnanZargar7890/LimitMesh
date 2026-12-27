@@ -39,7 +39,7 @@ public class ConfigurationResolver {
      * This is called after construction to avoid circular dependencies.
      */
     @Autowired(required = false)
-    public void setScheduleManager(ScheduleManagerService scheduleManager) {
+    public synchronized void setScheduleManager(ScheduleManagerService scheduleManager) {
         this.scheduleManager = scheduleManager;
     }
     

@@ -43,3 +43,5 @@ release-*/
 ### Snyk remediation reports (uploaded as Actions artifacts) ###
 snyk-remediation-report.json
 snyk-remediation-report.sarif
+
+scripts/remediate/node_modules/

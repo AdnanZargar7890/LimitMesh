@@ -34,7 +34,7 @@ public enum ComplianceZone {
 
     ComplianceZone(String name, List<String> applicableRegions) {
         this.name = name;
-        this.applicableRegions = applicableRegions;
+        this.applicableRegions = applicableRegions == null ? null : List.copyOf(applicableRegions);
     }
 
     public String getName() {
@@ -42,7 +42,7 @@ public enum ComplianceZone {
     }
 
     public List<String> getApplicableRegions() {
-        return applicableRegions;
+        return List.copyOf(applicableRegions);
     }
 
     /**
@@ -57,7 +57,7 @@ public enum ComplianceZone {
         }
 
         for (ComplianceZone zone : values()) {
-            if (zone.getApplicableRegions().contains(countryCode.toUpperCase())) {
+            if (zone.getApplicableRegions().contains(countryCode.toUpperCase(java.util.Locale.ROOT))) {
                 return zone;
             }
         }
@@ -72,6 +72,6 @@ public enum ComplianceZone {
      * @return true if the country is subject to this compliance zone
      */
     public boolean appliesTo(String countryCode) {
-        return countryCode != null && applicableRegions.contains(countryCode.toUpperCase());
+        return countryCode != null && applicableRegions.contains(countryCode.toUpperCase(java.util.Locale.ROOT));
     }
 }

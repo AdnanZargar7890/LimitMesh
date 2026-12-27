@@ -13,7 +13,6 @@ import org.springframework.stereotype.Service;
 
 import java.io.File;
 import java.io.IOException;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -59,7 +58,9 @@ public class PerformanceRegressionService {
             }
             
             saveBaselines(trimmedBaselines);
-            logger.info("Stored performance baseline for test: {}", baseline.getTestName());
+            if (logger.isInfoEnabled()) {
+                logger.info("Stored performance baseline for test: {}", baseline.getTestName());
+            }
             
         } catch (IOException e) {
             logger.error("Failed to store performance baseline", e);
@@ -78,7 +79,9 @@ public class PerformanceRegressionService {
             List<PerformanceBaseline> historicalBaselines = getHistoricalBaselines(currentBaseline.getTestName());
             
             if (historicalBaselines.isEmpty()) {
-                logger.info("No historical baselines found for test: {}", currentBaseline.getTestName());
+                if (logger.isInfoEnabled()) {
+                    logger.info("No historical baselines found for test: {}", currentBaseline.getTestName());
+                }
                 PerformanceRegressionResult result = new PerformanceRegressionResult(
                     currentBaseline.getTestName(), currentBaseline, null);
                 result.setHasRegression(false);
@@ -140,10 +143,14 @@ public class PerformanceRegressionService {
             result.setRegressionSeverity(maxSeverity);
             
             if (hasRegression) {
-                logger.warn("Performance regression detected for test {}: {}", 
-                    currentBaseline.getTestName(), regressionDetails);
+                if (logger.isWarnEnabled()) {
+                    logger.warn("Performance regression detected for test {}: {}",
+                        currentBaseline.getTestName(), regressionDetails);
+                }
             } else {
-                logger.info("No performance regression detected for test: {}", currentBaseline.getTestName());
+                if (logger.isInfoEnabled()) {
+                    logger.info("No performance regression detected for test: {}", currentBaseline.getTestName());
+                }
             }
             
             return result;
@@ -193,19 +200,29 @@ public class PerformanceRegressionService {
     }
     
     private double calculatePercentageIncrease(double oldValue, double newValue) {
-        if (oldValue == 0) return 0;
-        return ((newValue - oldValue) / oldValue) * 100;
+        if (oldValue == 0) {
+            return 0;
+        }
+        return (newValue - oldValue) / oldValue * 100;
     }
     
     private double calculatePercentageDecrease(double oldValue, double newValue) {
-        if (oldValue == 0) return 0;
-        return ((oldValue - newValue) / oldValue) * 100;
+        if (oldValue == 0) {
+            return 0;
+        }
+        return (oldValue - newValue) / oldValue * 100;
     }
     
     private RegressionSeverity getSeverityFromIncrease(double increase, double threshold) {
-        if (increase < threshold * 1.5) return RegressionSeverity.MINOR;
-        if (increase < threshold * 2.0) return RegressionSeverity.MODERATE;
-        if (increase < threshold * 3.0) return RegressionSeverity.MAJOR;
+        if (increase < threshold * 1.5) {
+            return RegressionSeverity.MINOR;
+        }
+        if (increase < threshold * 2.0) {
+            return RegressionSeverity.MODERATE;
+        }
+        if (increase < threshold * 3.0) {
+            return RegressionSeverity.MAJOR;
+        }
         return RegressionSeverity.CRITICAL;
     }
     

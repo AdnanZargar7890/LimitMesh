@@ -13,6 +13,7 @@ public class FixedWindow implements RateLimiter {
     private final int refillRate; // For compatibility - represents requests per window
     private final long windowDurationMs;
     private final AtomicInteger currentCount;
+    @SuppressWarnings("PMD.AvoidUsingVolatile") // Publish independent snapshots across request and worker threads.
     private volatile long windowStartTime;
     
     public FixedWindow(int capacity, int refillRate) {

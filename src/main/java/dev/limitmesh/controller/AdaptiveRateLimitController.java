@@ -173,7 +173,9 @@ public class AdaptiveRateLimitController {
         @NotBlank(message = "Reason is required")
         private String reason;
         
-        public AdaptationOverrideRequest() {}
+        public AdaptationOverrideRequest() {
+            // For JSON deserialization.
+        }
         
         public AdaptationOverrideRequest(int capacity, int refillRate, String reason) {
             this.capacity = capacity;

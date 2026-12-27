@@ -13,6 +13,8 @@ import dev.limitmesh.ratelimit.CompositeRateLimitConfig.LimitDefinition;
 /** Atomic policy evaluation. A single script checks and spends every applicable budget. */
 final class RedisBudget implements RateLimiter {
     private static final DefaultRedisScript<List<Object>> SCRIPT = new DefaultRedisScript<>();
+    private static final org.springframework.data.redis.serializer.JacksonJsonRedisSerializer<List<Object>> RESULTS =
+        new org.springframework.data.redis.serializer.JacksonJsonRedisSerializer<>(RedisScriptResultTypes.objectList());
     static {
         SCRIPT.setLocation(new ClassPathResource("scripts/decision.lua"));
         SCRIPT.setResultType(RedisScriptResultTypes.objectList());
@@ -64,7 +66,8 @@ final class RedisBudget implements RateLimiter {
             args.add(Integer.toString(Math.max(1, limit.getRefillRate())));
             args.add(Double.toString(weights.getOrDefault(limit.getName(), limit.getWeight())));
         }
-        List<Object> values = redis.execute(SCRIPT, StringRedisSerializer.UTF_8, null, keys, args.toArray());
+        List<Object> values = redis.execute(SCRIPT, StringRedisSerializer.UTF_8,
+            RESULTS, keys, args.toArray());
         if (values == null || values.size() != 4 + keys.size()) {
             throw new IllegalStateException("Missing Redis decision");
         }
@@ -73,9 +76,14 @@ final class RedisBudget implements RateLimiter {
             values.stream().skip(4).map(value -> ((Number) value).intValue()).toList());
     }
 
+    @Override
     public boolean tryConsume(int tokens) { return tokens > 0 && check(tokens).allowed(); }
+    @Override
     public int getCurrentTokens() { return check(0).remaining(); }
+    @Override
     public int getCapacity() { return config.getCapacity(); }
+    @Override
     public int getRefillRate() { return config.getRefillRate(); }
+    @Override
     public long getLastRefillTime() { return System.currentTimeMillis(); }
 }

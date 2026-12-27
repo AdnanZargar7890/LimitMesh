@@ -18,7 +18,7 @@ public class CompositeRateLimitResponse extends RateLimitResponse {
                                     String limitingComponent,
                                     CombinationResult combinationResult) {
         super(key, tokensRequested, allowed);
-        this.componentResults = componentResults;
+        this.componentResults = componentResults == null ? null : Map.copyOf(componentResults);
         this.limitingComponent = limitingComponent;
         this.combinationResult = combinationResult;
     }
@@ -66,7 +66,7 @@ public class CompositeRateLimitResponse extends RateLimitResponse {
         public CombinationResult(CombinationLogic logic, double overallScore, Map<String, Double> componentScores) {
             this.logic = logic;
             this.overallScore = overallScore;
-            this.componentScores = componentScores;
+            this.componentScores = componentScores == null ? null : Map.copyOf(componentScores);
         }
         
         public CombinationLogic getLogic() { return logic; }

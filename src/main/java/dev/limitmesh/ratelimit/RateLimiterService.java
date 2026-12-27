@@ -35,7 +35,7 @@ public class RateLimiterService {
 
     private final ConfigurationResolver configurationResolver;
     private final long cleanupIntervalMs;
-    private final ConcurrentHashMap<String, BucketHolder> buckets;
+    private final java.util.concurrent.ConcurrentMap<String, BucketHolder> buckets;
     private final ScheduledExecutorService cleanupExecutor;
     private final MetricsService metricsService;
 
@@ -135,11 +135,17 @@ public class RateLimiterService {
                 current.updateAccessTime();
                 return current;
             }
-            if (current != null) current.close();
-            if (metricsService != null && current == null) metricsService.recordBucketCreation(k);
+            if (current != null) {
+                current.close();
+            }
+            if (metricsService != null && current == null) {
+                metricsService.recordBucketCreation(k);
+            }
             RateLimiter limiter = distributed == null ? createRateLimiter(config) : distributed.budget(k, config);
-            logger.debug("Created new bucket for key={}, capacity={}, refillRate={}, algorithm={}",
-                k, config.getCapacity(), config.getRefillRate(), config.getAlgorithm());
+            if (logger.isDebugEnabled()) {
+                logger.debug("Created new bucket for key={}, capacity={}, refillRate={}, algorithm={}",
+                    k, config.getCapacity(), config.getRefillRate(), config.getAlgorithm());
+            }
             return new BucketHolder(limiter, config);
         });
 
@@ -149,12 +155,16 @@ public class RateLimiterService {
         
         // Structured logging for rate limit events
         if (allowed) {
-            logger.debug("Rate limit ALLOWED: key={}, tokens_requested={}, remaining_tokens={}, processing_time_ms={}", 
-                    key, tokens, decision.remaining(), processingTime);
+            if (logger.isDebugEnabled()) {
+                logger.debug("Rate limit ALLOWED: key={}, tokens_requested={}, remaining_tokens={}, processing_time_ms={}",
+                        key, tokens, decision.remaining(), processingTime);
+            }
         } else {
-            logger.warn("Rate limit VIOLATED: key={}, tokens_requested={}, available_tokens={}, capacity={}, refill_rate={}, processing_time_ms={}", 
-                    key, tokens, decision.remaining(), holder.config.getCapacity(),
-                    holder.config.getRefillRate(), processingTime);
+            if (logger.isWarnEnabled()) {
+                logger.warn("Rate limit VIOLATED: key={}, tokens_requested={}, available_tokens={}, capacity={}, refill_rate={}, processing_time_ms={}",
+                        key, tokens, decision.remaining(), holder.config.getCapacity(),
+                        holder.config.getRefillRate(), processingTime);
+            }
             
             // Add rate limit violation context to MDC
             MDC.put("rate_limit_violation", "true");
@@ -253,8 +263,10 @@ public class RateLimiterService {
             
             if (shouldRemove) {
                 holder.close();
-                logger.debug("Cleaning up expired bucket: key={}, last_access={}ms_ago", 
-                        entry.getKey(), currentTime - holder.lastAccessTime);
+                if (logger.isDebugEnabled()) {
+                    logger.debug("Cleaning up expired bucket: key={}, last_access={}ms_ago",
+                            entry.getKey(), currentTime - holder.lastAccessTime);
+                }
             }
             
             return shouldRemove;
@@ -309,7 +321,9 @@ public class RateLimiterService {
      */
     public boolean removeKey(String key) {
         BucketHolder removed = buckets.remove(key);
-        if (removed != null) removed.close();
+        if (removed != null) {
+            removed.close();
+        }
         return removed != null;
     }
 
@@ -344,6 +358,7 @@ public class RateLimiterService {
     public static class BucketHolder {
         final RateLimiter rateLimiter;
         final RateLimitConfig config;
+        @SuppressWarnings("PMD.AvoidUsingVolatile") // Publish independent snapshots across request and worker threads.
         volatile long lastAccessTime;
 
         public BucketHolder(RateLimiter rateLimiter, RateLimitConfig config) {
@@ -353,7 +368,9 @@ public class RateLimiterService {
         }
 
         void close() {
-            if (rateLimiter instanceof LeakyBucket leaky) leaky.shutdown();
+            if (rateLimiter instanceof LeakyBucket leaky) {
+                leaky.shutdown();
+            }
         }
 
         void updateAccessTime() {

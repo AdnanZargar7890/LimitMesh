@@ -101,7 +101,9 @@ class ScheduleControllerTest {
     void testUpdateSchedule() throws Exception {
         createTestScheduleInService("test-schedule");
         ScheduleRequest request = createScheduleRequest();
-        request.getLimits().setCapacity(200); // Update capacity
+        var updatedLimits = request.getLimits();
+        updatedLimits.setCapacity(200);
+        request.setLimits(updatedLimits);
         
         mockMvc.perform(put("/api/ratelimit/schedule/test-schedule")
                 .contentType(MediaType.APPLICATION_JSON)

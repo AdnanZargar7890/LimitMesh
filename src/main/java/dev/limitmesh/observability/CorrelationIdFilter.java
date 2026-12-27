@@ -76,8 +76,10 @@ public class CorrelationIdFilter extends OncePerRequestFilter {
                 response.setHeader("traceparent", "00-" + trace + "-" + spanId + "-" + flags);
             }
             
-            logger.debug("Request started with correlation_id={}, trace_id={}, span_id={}, method={}, uri={}",
-                    correlationId, traceId, spanId, request.getMethod(), request.getRequestURI());
+            if (logger.isDebugEnabled()) {
+                logger.debug("Request started with correlation_id={}, trace_id={}, span_id={}, method={}, uri={}",
+                        correlationId, traceId, spanId, request.getMethod(), request.getRequestURI());
+            }
             
             filterChain.doFilter(request, response);
             

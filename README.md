@@ -97,7 +97,7 @@ Start with [key and wildcard rules](CONFIGURATION.md). Add [geographic rules](do
 - **Containers** — Run `docker compose up --build` for the API and Redis. Check [service health](http://localhost:8080/actuator/health). Configure credentials and allowed client addresses for your deployment.
 - **Tests** — Run `./mvnw test` with Docker available for Testcontainers. See the [load testing guide](LOAD-TESTING.md) for Gatling scenarios.
 
-[Client examples](docs/examples/) · [Design decisions](docs/adr/) · [Deployment](docs/deployment/) · [Operations](docs/runbook/) · [Release history](CHANGELOG.md)
+[Client examples](docs/examples/) · [Design decisions](docs/adr/) · [Deployment](docs/deployment/) · [Operations](docs/runbook/) · [CI/CD checks](CI-CD.md) · [Release history](CHANGELOG.md)
 
 ## Project credits
 
