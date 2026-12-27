@@ -1,20 +1,11 @@
 {
-  "name": "limitmesh-swagger-ui",
-  "private": true,
+  "dependencies": {
+    "@scalar/api-reference": "1.89.0"
+  },
+  "name": "limitmesh-api-explorer",
   "version": "1.0.0",
   "scripts": {
     "build": "node build.mjs"
   },
-  "dependencies": {
-    "dompurify": "3.5.2",
-    "react": "18.3.1",
-    "react-dom": "18.3.1",
-    "swagger-ui": "5.36.0"
-  },
-  "overrides": {
-    "dompurify": "$dompurify"
-  },
-  "devDependencies": {
-    "esbuild": "0.28.2"
-  }
+  "private": true
 }

@@ -52,13 +52,13 @@ class ApiDocumentationTest {
     }
 
   @Test
-  void testSwaggerUiIsAvailable() {
+  void testApiExplorerIsAvailable() {
     String ui = "http://localhost:" + port + "/swagger-ui/";
     ResponseEntity<String> response = restTemplate.getForEntity(ui + "index.html", String.class);
     assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-    assertThat(response.getBody()).contains("Swagger UI", "swagger-ui-bundle.js");
-    String bundle = restTemplate.getForObject(ui + "swagger-ui-bundle.js", String.class);
-    assertThat(bundle).contains("3.5.2").doesNotContain("3.4.17");
+    assertThat(response.getBody()).contains("Scalar", "scalar.js");
+    String bundle = restTemplate.getForObject(ui + "scalar.js", String.class);
+    assertThat(bundle).contains("createApiReference").doesNotContain("3.4.17");
     String init = restTemplate.getForObject(ui + "swagger-initializer.js", String.class);
     assertThat(init).contains("/v3/api-docs").doesNotContain("petstore.swagger.io");
   }

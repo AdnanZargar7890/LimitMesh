@@ -86,7 +86,7 @@
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
             <version>3.2.1</version>
             <exclusions>
-                <!-- Replace the prebuilt bundles containing DOMPurify 3.4.17 with the modular build below. -->
+                <!-- Retain Springdoc routing but serve Scalar instead of the vulnerable Swagger UI bundles. -->
                 <exclusion>
                     <groupId>org.webjars</groupId>
                     <artifactId>swagger-ui</artifactId>

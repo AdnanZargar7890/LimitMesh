@@ -1,10 +1,8 @@
-window.onload = function() {
-  window.ui = SwaggerUIBundle({
-    url: "../v3/api-docs",
-    dom_id: '#swagger-ui',
-    deepLinking: true,
-    presets: [SwaggerUIBundle.presets.apis, SwaggerUIStandalonePreset],
-    plugins: [SwaggerUIBundle.plugins.DownloadUrl],
-    layout: "StandaloneLayout"
-  });
-};
+Scalar.createApiReference('#api-reference', {
+  url: new URL('../v3/api-docs', window.location.href).href,
+  telemetry: false,
+  withDefaultFonts: false,
+  hideClientButton: true,
+  showDeveloperTools: 'never',
+  agent: { disabled: true }
+});

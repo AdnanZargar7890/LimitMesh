@@ -230,14 +230,16 @@ jobs:
         --json-file-output=../../target/security-reports/snyk-dashboard.json
         --sarif-file-output=../../target/security-reports/snyk-dashboard.sarif
 
-    - name: Build the Swagger UI assets for inspection
+    - name: Build the API explorer assets for inspection
+      id: explorer
       run: ./mvnw -B -ntp generate-resources
 
-    - name: Audit Swagger UI dependencies
+    - name: Audit API explorer dependencies
       working-directory: tools/swagger-ui
       run: npm audit --audit-level=low
 
-    - name: Scan Swagger UI dependencies with Snyk
+    - name: Scan API explorer dependencies with Snyk
+      if: "!cancelled() && steps.explorer.outcome == 'success'"
       working-directory: tools/swagger-ui
       env:
         SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
@@ -248,7 +250,9 @@ jobs:
 
     - name: Run OWASP dependency vulnerability scan
       id: owasp
-      if: github.ref_type == 'tag' || (github.event_name == 'workflow_dispatch' && inputs.run_security_scan)
+      if: >-
+        !cancelled() && steps.explorer.outcome == 'success' &&
+        (github.ref_type == 'tag' || (github.event_name == 'workflow_dispatch' && inputs.run_security_scan))
       env:
         NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
       shell: bash
