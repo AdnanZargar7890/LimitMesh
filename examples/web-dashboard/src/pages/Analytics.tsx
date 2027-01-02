@@ -24,7 +24,8 @@ function History() {
 
   return <div className="space-y-6">
     <div className="flex flex-wrap items-center justify-between gap-4">
-      <h1 className="text-3xl font-bold">Request history</h1>
+      <div><h1 className="text-3xl font-bold">Request history</h1>
+      <p className="text-muted-foreground">Compare hourly decisions and response times across keys.</p></div>
       <select aria-label="Time range" className="rounded-md border bg-background p-2" value={hours}
         onChange={event => setHours(Number(event.target.value))}>
         <option value={24}>24 hours</option><option value={168}>7 days</option><option value={720}>30 days</option>
@@ -37,21 +38,21 @@ function History() {
       <div className="grid gap-4 md:grid-cols-3">
         {[["Allowed", allowed.toLocaleString()], ["Rate limited", denied.toLocaleString()],
           ["Mean response time", (duration / total).toFixed(2) + " ms"]].map(([label, value]) =>
-            <Card key={label} className="p-5"><p>{label}</p><strong className="text-2xl">{value}</strong></Card>)}
+            <Card key={label} className="p-5"><p className="mb-2 text-sm font-medium text-muted-foreground">{label}</p><strong className="text-2xl">{value}</strong></Card>)}
       </div>
       <Card className="space-y-4 p-5">
-        <div className="flex justify-between"><h2 className="font-semibold">Decisions per active hour</h2>
-          <a className="underline" download="limitmesh-history.csv" href={"data:text/csv;charset=utf-8," + encodeURIComponent(csv)}>Export CSV</a>
+        <div className="flex flex-wrap justify-between gap-2"><h2 className="font-semibold">Decisions per active hour</h2>
+          <a className="text-sm font-medium text-primary hover:underline" download="limitmesh-history.csv" href={"data:text/csv;charset=utf-8," + encodeURIComponent(csv)}>Export CSV</a>
         </div>
         <ResponsiveContainer width="100%" height={320}>
           <AreaChart data={rows}>
-            <CartesianGrid vertical={false} strokeDasharray="3 3" />
+            <CartesianGrid stroke="hsl(var(--border))" vertical={false} strokeDasharray="3 3" />
             <XAxis dataKey="timestamp" tickFormatter={value => new Date(value).toLocaleString()} minTickGap={50} />
             <YAxis allowDecimals={false} />
-            <Tooltip labelFormatter={value => new Date(value).toLocaleString()} />
+            <Tooltip contentStyle={{background:"hsl(var(--card))", borderRadius:10}} labelFormatter={value => new Date(value).toLocaleString()} />
             <Legend />
-            <Area dataKey="allowed" stackId="requests" stroke="#059669" fill="#34d399" />
-            <Area dataKey="denied" stackId="requests" stroke="#dc2626" fill="#f87171" />
+            <Area dataKey="allowed" stackId="requests" type="monotone" name="Allowed" stroke="var(--allowed)" fill="var(--allowed)" fillOpacity={0.18} />
+            <Area dataKey="denied" stackId="requests" type="monotone" name="Rejected" stroke="var(--rejected)" fill="var(--rejected)" fillOpacity={0.25} />
           </AreaChart>
         </ResponsiveContainer>
       </Card>

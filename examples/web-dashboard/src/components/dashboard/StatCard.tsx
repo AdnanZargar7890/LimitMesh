@@ -1,47 +1,42 @@
-import { LucideIcon } from "lucide-react";
+import { type LucideIcon } from "lucide-react";
 import { Card } from "@/components/ui/card";
-import { cn } from "@/lib/utils";
 
-interface StatCardProps {
-  title: string;
-  value: string | number;
+interface Props {
+  label: string;
+  value: string;
   icon: LucideIcon;
-  trend?: {
-    value: string;
-    isPositive: boolean;
-  };
-  children?: React.ReactNode;
+  color: string;
+  values: number[];
 }
 
-export const StatCard = ({ title, value, icon: Icon, trend, children }: StatCardProps) => {
+export function StatCard({ label, value, icon: Icon, color, values }: Props) {
+  const max = Math.max(1, ...values);
+  const points = values
+    .map((v, i) => [(i * 100) / (values.length - 1), 33 - (v / max) * 30].join(","))
+    .join(" ");
   return (
-    <Card className="relative overflow-hidden p-6 shadow-elevated backdrop-blur-sm bg-gradient-to-br from-card to-card/50">
-      <div className="absolute right-0 top-0 h-32 w-32 translate-x-8 -translate-y-8 rounded-full bg-primary/5" />
-      
-      <div className="relative space-y-3">
-        <div className="flex items-center justify-between">
-          <p className="text-sm font-medium text-muted-foreground">{title}</p>
-          <div className="rounded-lg bg-primary/10 p-2">
-            <Icon className="h-4 w-4 text-primary" />
-          </div>
-        </div>
-        
-        <div>
-          <p className="text-3xl font-bold text-foreground">{value}</p>
-          {trend && (
-            <p
-              className={cn(
-                "mt-1 text-sm font-medium",
-                trend.isPositive ? "text-green-600" : "text-red-600"
-              )}
-            >
-              {trend.value}
-            </p>
-          )}
-        </div>
-        
-        {children && <div className="pt-2">{children}</div>}
+    <Card className="metric">
+      <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+        <span style={{ color }}>
+          <Icon size={16} />
+        </span>
+        {label}
+      </div>
+      <div className="mt-3 flex items-end justify-between gap-2">
+        <strong>{value}</strong>
+        {values.length > 1 && (
+          <svg viewBox="0 0 100 36" aria-hidden="true" style={{ color }} className="min-w-0 max-w-[40%]">
+            <polyline
+              points={points}
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+              fill="none"
+            />
+          </svg>
+        )}
       </div>
     </Card>
   );
-};
+}

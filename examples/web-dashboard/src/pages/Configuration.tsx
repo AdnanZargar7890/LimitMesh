@@ -316,10 +316,10 @@ const Configuration = () => {
     <div className="space-y-6 animate-fade-in">
       <div>
         <h2 className="text-3xl font-bold tracking-tight text-foreground">
-          Configuration Management
+          Configuration
         </h2>
         <p className="text-muted-foreground">
-          Manage rate limiting rules with flexible hierarchical configuration
+          Review default limits and override them for individual keys or patterns.
         </p>
       </div>
 

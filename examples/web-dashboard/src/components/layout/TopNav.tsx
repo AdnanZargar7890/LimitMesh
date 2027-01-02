@@ -1,66 +1,53 @@
-import { Menu, Moon, Sun, User } from "lucide-react";
+import { Menu, Moon, Sun, PanelLeft, ChevronRight, LogOut, LogIn } from "lucide-react";
 import { useTheme } from "next-themes";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { useLocation } from "@/lib/router";
+import { groups } from "./navigation";
+import { useApp } from "@/contexts/AppContext";
+import { AdminLogin } from "@/components/AdminSession";
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
-interface TopNavProps {
-  onMenuClick: () => void;
-}
-
-export const TopNav = ({ onMenuClick }: TopNavProps) => {
-  const { theme, setTheme } = useTheme();
-
+export function TopNav({ onMenuClick }: { onMenuClick: () => void }) {
+  const { resolvedTheme, setTheme } = useTheme();
+  const { signedIn, signOut } = useApp();
+  const { pathname } = useLocation();
+  const page = groups.flatMap((group) => group.items).find((item) => item.url === pathname);
+  const dark = resolvedTheme === "dark";
   return (
-    <header className="flex h-16 items-center justify-between border-b border-border bg-card px-6 shadow-sm">
-      <div className="flex items-center gap-4">
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={onMenuClick}
-          aria-label="Toggle menu"
-        >
-          <Menu className="h-5 w-5" />
+    <header className="topbar">
+      <Button variant="ghost" size="icon" onClick={onMenuClick} aria-label="Toggle navigation">
+        <Menu className="lg:hidden" />
+        <PanelLeft className="hidden lg:block" />
+      </Button>
+      <span className="hidden border-l pl-5 text-muted-foreground sm:inline">Workspace</span>
+      <ChevronRight size={14} className="hidden text-muted-foreground sm:block" />
+      <span className="truncate font-medium">{page?.title}</span>
+      <Button
+        className="ml-auto"
+        variant="ghost"
+        size="icon"
+        onClick={() => setTheme(dark ? "light" : "dark")}
+        aria-label={dark ? "Use light theme" : "Use dark theme"}
+      >
+        {dark ? <Sun /> : <Moon />}
+      </Button>
+      {signedIn ? (
+        <Button size="sm" variant="outline" onClick={signOut}>
+          <LogOut /> Sign out
         </Button>
-        <h1 className="text-lg sm:text-xl font-semibold text-foreground">
-          LimitMesh Control Panel
-        </h1>
-      </div>
-
-      <div className="flex items-center gap-2">
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-          aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-        >
-          <Sun className="h-5 w-5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-          <Moon className="absolute h-5 w-5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-          <span className="sr-only">Toggle theme</span>
-        </Button>
-
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" aria-label="User menu">
-              <User className="h-5 w-5" />
+      ) : (
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button size="sm" variant="outline">
+              <LogIn /> Sign in
             </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-56">
-            <DropdownMenuLabel>My Account</DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem>Profile</DropdownMenuItem>
-            <DropdownMenuItem>Settings</DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem>Log out</DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
+          </DialogTrigger>
+          <DialogContent className="max-w-sm" aria-describedby={undefined}>
+            <DialogTitle className="sr-only">Admin access</DialogTitle>
+            <AdminLogin />
+          </DialogContent>
+        </Dialog>
+      )}
     </header>
   );
-};
+}

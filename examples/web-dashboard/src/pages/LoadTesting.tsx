@@ -340,10 +340,10 @@ const LoadTesting = () => {
     <div className="space-y-6 animate-fade-in">
       <div>
         <h2 className="text-3xl font-bold tracking-tight text-foreground">
-          Load Testing
+          Load testing
         </h2>
         <p className="text-muted-foreground">
-          Simulate traffic patterns and test rate limiter performance
+          Send test requests to the connected API and measure response times.
         </p>
       </div>
 

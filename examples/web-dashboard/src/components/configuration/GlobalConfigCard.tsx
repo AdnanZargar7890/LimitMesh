@@ -39,7 +39,8 @@ interface GlobalConfigCardProps {
 export const GlobalConfigCard = ({ config, onUpdate }: GlobalConfigCardProps) => {
   const form = useForm<GlobalConfig>({
     resolver: zodResolver(globalConfigSchema),
-    defaultValues: config,
+    values: config,
+    resetOptions: { keepDirtyValues: true },
   });
 
   const onSubmit = (data: GlobalConfig) => {

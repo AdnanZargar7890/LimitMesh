@@ -172,14 +172,13 @@ const Adaptive = () => {
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="text-3xl font-bold tracking-tight text-foreground flex items-center gap-3">
-            <Brain className="h-8 w-8 text-primary" />
-            Adaptive Rate Limiting
+            Adaptive limits
           </h2>
           <p className="text-muted-foreground">
-            ML-driven automatic rate limit optimization based on traffic patterns and system metrics
+            Adjust limits automatically as traffic and system load change.
           </p>
         </div>
         <Button
@@ -204,13 +203,13 @@ const Adaptive = () => {
           <AlertDescription className={config.enabled ? "text-green-900 dark:text-green-100" : "text-yellow-900 dark:text-yellow-100"}>
             {config.enabled ? (
               <>
-                <strong>Adaptive Rate Limiting is ENABLED.</strong> The system is actively adjusting rate limits
+                <strong>Adaptive limits are enabled.</strong> The system is actively adjusting rate limits
                 based on traffic patterns and system metrics. Evaluations occur every{" "}
                 {formatEvaluationInterval(config.evaluationIntervalMs)}.
               </>
             ) : (
               <>
-                <strong>Adaptive Rate Limiting is DISABLED.</strong> Set{" "}
+                <strong>Adaptive limits are disabled.</strong> Set{" "}
                 <code className="bg-yellow-200/50 dark:bg-yellow-800/50 px-1 rounded">
                   ratelimiter.adaptive.enabled=true
                 </code>{" "}

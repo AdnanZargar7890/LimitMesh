@@ -55,14 +55,17 @@ function Keys() {
   }
 
   return <div className="space-y-6">
-    <h1 className="text-3xl font-bold">API keys</h1>
+    <div><h1 className="text-3xl font-bold">API keys</h1>
+      <p className="text-muted-foreground">Issue credentials and set a request budget for each tenant.</p>
+    </div>
     {secret && <Card className="space-y-3 p-5" role="status">
       <h2 className="font-semibold">Copy this key now. It appears only once.</h2>
       <code className="block break-all select-all">{secret}</code>
       <Button onClick={() => setSecret("")}>Done</Button>
     </Card>}
     <Card className="p-5">
-      <form className="grid gap-4 md:grid-cols-3" onSubmit={event => {
+      <h2 className="mb-4 font-semibold">New API key</h2>
+      <form className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" onSubmit={event => {
         event.preventDefault();
         const values = Object.fromEntries(new FormData(event.currentTarget));
         change("", "POST", { ...values, capacity: Number(values.capacity), refillRate: Number(values.refillRate),
@@ -80,7 +83,7 @@ function Keys() {
         <label>Key capacity<Input type="number" min="1" name="capacity" defaultValue="10" required /></label>
         <label>Key refill per second<Input type="number" min="1" name="refillRate" defaultValue="2" required /></label>
         <label>Expiration (optional)<Input name="expiresAt" type="datetime-local" /></label>
-        <Button disabled={busy || Boolean(secret)}>Create key</Button>
+        <Button className="sm:justify-self-start" disabled={busy || Boolean(secret)}>Create key</Button>
       </form>
     </Card>
     {keys.isError && <p role="alert">Could not load credentials. Check Redis and your admin session.</p>}

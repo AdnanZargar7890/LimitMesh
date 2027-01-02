@@ -165,10 +165,10 @@ const Algorithms = () => {
     <div className="space-y-6 animate-fade-in">
       <div>
         <h2 className="text-3xl font-bold tracking-tight text-foreground">
-          Algorithm Comparison
+          Compare algorithms
         </h2>
         <p className="text-muted-foreground">
-          Interactive visualization of rate limiting algorithms
+          Select one or more algorithms and run the same simulated traffic through each.
         </p>
       </div>
 

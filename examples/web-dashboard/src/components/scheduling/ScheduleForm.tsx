@@ -115,7 +115,11 @@ export const ScheduleForm = ({ schedule, onClose, onSuccess }: ScheduleFormProps
               <Label htmlFor="type">Schedule Type</Label>
               <Select 
                 value={formData.type} 
-                onValueChange={(value) => handleChange('type', value)}
+                onValueChange={value => {
+                  if (value === "RECURRING" || value === "ONE_TIME" || value === "EVENT_DRIVEN") {
+                    handleChange('type', value);
+                  }
+                }}
               >
                 <SelectTrigger>
                   <SelectValue />

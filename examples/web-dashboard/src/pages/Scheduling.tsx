@@ -122,12 +122,12 @@ const Scheduling = () => {
       {/* Header */}
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Schedule Management</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Schedules</h1>
           <p className="text-muted-foreground mt-1">
-            Time-based dynamic rate limiting with cron scheduling and timezone support
+            Set different limits for peak hours, events and maintenance windows.
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button onClick={() => setShowEmergencyDialog(true)} variant="destructive">
             <AlertCircle className="mr-2 h-4 w-4" />
             Emergency Limit

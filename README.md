@@ -93,7 +93,7 @@ Start with [key and wildcard rules](CONFIGURATION.md). Add [geographic rules](do
 ## Run and inspect
 
 - **API explorer** — Open [the Scalar API explorer](http://localhost:8080/swagger-ui/index.html) or load the [OpenAPI schema](http://localhost:8080/v3/api-docs).
-- **Dashboard** — From `examples/web-dashboard`, run `npm ci` followed by `npm run dev`. Open [localhost:5173](http://localhost:5173) with the API running on port 8080.
+- **Dashboard** — From `examples/web-dashboard`, run `npm ci` followed by `npm run dev -- --host 127.0.0.1`. Open [the local dashboard](http://127.0.0.1:5173) and select **Simulate burst** to explore rate limiting offline. Sign in with the API running on port 8080 to view live traffic.
 - **Containers** — Run `docker compose up --build` for the API and Redis. Check [service health](http://localhost:8080/actuator/health). Configure credentials and allowed client addresses for your deployment.
 - **Tests** — Run `./mvnw test` with Docker available for Testcontainers. See the [load testing guide](LOAD-TESTING.md) for Gatling scenarios.
 

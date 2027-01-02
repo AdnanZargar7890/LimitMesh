@@ -206,7 +206,7 @@ export class MockWebSocketService {
     
     // Simulate real-time updates every 3 seconds
     this.intervalId = setInterval(() => {
-      const update = {
+      const update: MockWebSocketUpdate = {
         type: 'metrics_update',
         data: {
           requestsPerSecond: Math.floor(Math.random() * 500) + 1000,

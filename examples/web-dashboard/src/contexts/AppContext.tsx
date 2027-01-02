@@ -1,5 +1,7 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { rateLimiterApi, SystemMetrics } from '@/services/rateLimiterApi';
+import { useQueryClient } from '@tanstack/react-query';
+import { useLocation } from '@/lib/router';
 
 interface AppState {
   realtimeMetrics: SystemMetrics | null;
@@ -12,6 +14,9 @@ interface AppState {
 }
 
 interface AppContextType extends AppState {
+  signedIn: boolean;
+  signIn: (password: string) => Promise<void>;
+  signOut: () => void;
   updatePreferences: (prefs: Partial<AppState['userPreferences']>) => void;
   refreshData: () => void;
 }
@@ -19,6 +24,10 @@ interface AppContextType extends AppState {
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export function AppProvider({ children }: { children: ReactNode }) {
+  const [signedIn, setSignedIn] = useState(rateLimiterApi.signedIn);
+  const queryClient = useQueryClient();
+  const { pathname } = useLocation();
+  const monitor = signedIn || pathname === '/adaptive';
   const [realtimeMetrics, setRealtimeMetrics] = useState<AppState['realtimeMetrics']>(null);
   const [userPreferences, setUserPreferences] = useState<AppState['userPreferences']>({
     theme: 'light',
@@ -46,17 +55,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   // Poll metrics for real-time updates
   useEffect(() => {
-    if (!userPreferences.autoRefresh) {
+    if (!monitor || !userPreferences.autoRefresh) {
       setIsConnected(false);
       return;
     }
 
+    let current = true;
     const fetchMetrics = async () => {
       try {
         const metrics = await rateLimiterApi.getMetrics();
+        if (!current) return;
         setRealtimeMetrics(metrics);
         setIsConnected(true);
       } catch (error) {
+        if (!current) return;
         console.error('Failed to fetch metrics:', error);
         setIsConnected(false);
       }
@@ -69,11 +81,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const intervalId = setInterval(fetchMetrics, 5000);
 
     return () => {
+      current = false;
       if (intervalId) {
         clearInterval(intervalId);
       }
     };
-  }, [userPreferences.autoRefresh]);
+  }, [monitor, userPreferences.autoRefresh, signedIn]);
 
   const updatePreferences = (prefs: Partial<AppState['userPreferences']>) => {
     setUserPreferences((prev) => ({ ...prev, ...prefs }));
@@ -87,6 +100,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
   return (
     <AppContext.Provider
       value={{
+        signedIn,
+        signIn: async password => {
+          await rateLimiterApi.signIn(password);
+          setSignedIn(true);
+        },
+        signOut: () => {
+          rateLimiterApi.signOut();
+          setSignedIn(false);
+          setRealtimeMetrics(null);
+          setIsConnected(false);
+          queryClient.clear();
+        },
         realtimeMetrics,
         userPreferences,
         isConnected,

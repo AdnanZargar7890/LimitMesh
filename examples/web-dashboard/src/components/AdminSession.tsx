@@ -1,41 +1,65 @@
 import { useState, type ReactNode } from "react";
+import { ArrowRight, LockKeyhole } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { rateLimiterApi } from "@/services/rateLimiterApi";
+import { useApp } from "@/contexts/AppContext";
+import { Link } from "@/lib/router";
 
-export function AdminSession({ children }: { children: ReactNode }) {
-  const [ready, setReady] = useState(rateLimiterApi.signedIn);
+export function AdminLogin() {
+  const { signIn } = useApp();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  if (ready) {
-    return <>
-      <div className="flex justify-end">
-        <Button variant="ghost" onClick={() => {
-          rateLimiterApi.signOut();
-          setReady(false);
-        }}>Sign out of admin</Button>
-      </div>
-      {children}
-    </>;
-  }
-  return <form className="mx-auto mt-12 max-w-md space-y-4 rounded-xl border bg-card p-6"
-    onSubmit={async event => {
-      event.preventDefault();
-      const password = String(new FormData(event.currentTarget).get("password"));
-      setBusy(true);
-      try {
-        await rateLimiterApi.signIn(password);
-        setReady(true);
+  return (
+    <form
+      className="space-y-5"
+      onSubmit={async (event) => {
+        event.preventDefault();
+        const password = String(new FormData(event.currentTarget).get("password"));
+        setBusy(true);
         setError("");
-      } catch {
-        setError("Could not sign in. Check the admin password and API connection.");
-      } finally {
-        setBusy(false);
-      }
-    }}>
-    <h1 className="text-xl font-semibold">LimitMesh administration</h1>
-    <Input type="password" name="password" placeholder="Admin password" aria-label="Admin password" required autoComplete="current-password" />
-    {error && <p role="alert">{error}</p>}
-    <Button disabled={busy}>Sign in</Button>
-  </form>;
+        try {
+          await signIn(password);
+        } catch {
+          setError("Could not sign in. Check the password and API connection.");
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      <div className="flex size-11 items-center justify-center rounded-xl bg-accent text-primary">
+        <LockKeyhole size={21} />
+      </div>
+      <div>
+        <h2 className="text-xl font-semibold">Admin sign-in</h2>
+        <p className="mt-1 text-sm text-muted-foreground">Access live traffic and manage your rate limits.</p>
+      </div>
+      <label className="block text-sm font-medium">
+        Admin password
+        <Input type="password" name="password" className="mt-2" required autoComplete="current-password" />
+      </label>
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
+      <Button className="w-full" disabled={busy}>
+        {busy ? "Signing in…" : "Sign in"}
+        <ArrowRight />
+      </Button>
+    </form>
+  );
+}
+
+export function AdminSession({ children }: { children: ReactNode }) {
+  const { signedIn } = useApp();
+  return signedIn ? (
+    <>{children}</>
+  ) : (
+    <div className="mx-auto mt-[8vh] max-w-sm space-y-5 rounded-2xl border bg-card p-7 shadow-sm">
+      <AdminLogin />
+      <Link to="/" className="block text-center text-sm font-medium text-primary">
+        Back to demo dashboard
+      </Link>
+    </div>
+  );
 }
