@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.5.2] - 2027-01-02
 
+- Update minimatch and its glob matching dependencies in the dashboard lockfile.
 - Upgrade Kotlin to 2.4.21 and replace the Swagger UI bundles with Scalar at the existing documentation URL.
 - Require OWASP Dependency-Check before release publication and scan the API explorer dependencies.
 - Include both application and runtime images on amd64 and arm64 in manual validation.
