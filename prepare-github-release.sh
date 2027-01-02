@@ -6,7 +6,7 @@
 set -e
 
 # Configuration
-VERSION="1.5.3"
+VERSION="1.5.4"
 RELEASE_DIR="release-artifacts"
 PROJECT_NAME="limitmesh"
 
@@ -50,7 +50,7 @@ echo -e "${BLUE}📋 Creating quick start script...${NC}"
 cat > quick-start.sh << 'EOF'
 #!/bin/bash
 
-# LimitMesh v1.5.3 Quick Start
+# LimitMesh v1.5.4 Quick Start
 # This script helps you start the rate limiter quickly
 
 set -e
@@ -62,7 +62,7 @@ YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
 NC='\033[0m'
 
-echo -e "${BLUE}🚀 LimitMesh v1.5.3 Quick Start${NC}"
+echo -e "${BLUE}🚀 LimitMesh v1.5.4 Quick Start${NC}"
 echo "=============================================="
 echo ""
 
@@ -106,7 +106,7 @@ echo "⏹️  Press Ctrl+C to stop"
 echo ""
 
 # Start the application
-java -jar limitmesh-1.5.3.jar
+java -jar limitmesh-1.5.4.jar
 EOF
 
 chmod +x quick-start.sh
@@ -115,11 +115,11 @@ chmod +x quick-start.sh
 cat > docker-quick-start.sh << 'EOF'
 #!/bin/bash
 
-# LimitMesh v1.5.3 Docker Quick Start
+# LimitMesh v1.5.4 Docker Quick Start
 
 set -e
 
-echo "🐳 LimitMesh v1.5.3 - Docker Quick Start"
+echo "🐳 LimitMesh v1.5.4 - Docker Quick Start"
 echo "======================================================"
 
 # Check if Docker is available
@@ -156,7 +156,7 @@ services:
       retries: 3
 
   rate-limiter:
-    image: ghcr.io/adnanzargar7890/limitmesh:1.5.3
+    image: ghcr.io/adnanzargar7890/limitmesh:1.5.4
     container_name: rate-limiter-app
     ports:
       - "8080:8080"
@@ -196,7 +196,7 @@ chmod +x docker-quick-start.sh
 
 # Create installation guide
 cat > INSTALLATION.md << 'EOF'
-# Installation Guide - LimitMesh v1.5.3
+# Installation Guide - LimitMesh v1.5.4
 
 ## Quick Installation Options
 
@@ -209,7 +209,7 @@ cat > INSTALLATION.md << 'EOF'
 **Steps:**
 1. Download the JAR file from GitHub Releases
 2. Ensure Redis is running: `docker run -d -p 6379:6379 redis:8-alpine`
-3. Run: `java -jar limitmesh-1.5.3.jar`
+3. Run: `java -jar limitmesh-1.5.4.jar`
 4. Test: `curl http://localhost:8080/actuator/health`
 
 **Quick Start Script:**
@@ -225,7 +225,7 @@ chmod +x quick-start.sh
 
 **Steps:**
 1. Run the Docker quick start script: `./docker-quick-start.sh`
-2. Or manually: `docker run -p 8080:8080 ghcr.io/adnanzargar7890/limitmesh:1.5.3`
+2. Or manually: `docker run -p 8080:8080 ghcr.io/adnanzargar7890/limitmesh:1.5.4`
 
 ### Option 3: Build from Source
 
@@ -239,7 +239,7 @@ chmod +x quick-start.sh
 git clone https://github.com/AdnanZargar7890/LimitMesh.git
 cd LimitMesh
 ./mvnw clean install
-java -jar target/limitmesh-1.5.3.jar
+java -jar target/limitmesh-1.5.4.jar
 ```
 
 ## Configuration
@@ -248,7 +248,7 @@ java -jar target/limitmesh-1.5.3.jar
 The application uses sensible defaults but can be customized:
 
 ```bash
-java -jar limitmesh-1.5.3.jar \
+java -jar limitmesh-1.5.4.jar \
   --spring.data.redis.host=your-redis-host \
   --spring.data.redis.port=6379 \
   --server.port=8080
@@ -259,7 +259,7 @@ java -jar limitmesh-1.5.3.jar \
 export SPRING_DATA_REDIS_HOST=your-redis-host
 export SPRING_DATA_REDIS_PORT=6379
 export SERVER_PORT=8080
-java -jar limitmesh-1.5.3.jar
+java -jar limitmesh-1.5.4.jar
 ```
 
 ### Configuration File
@@ -314,7 +314,7 @@ java -version
 **Issue**: Port 8080 already in use
 **Solution**: Use a different port
 ```bash
-java -jar limitmesh-1.5.3.jar --server.port=8081
+java -jar limitmesh-1.5.4.jar --server.port=8081
 ```
 
 ### Getting Help

@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.4] - 2027-01-03
+
+- Add a non-root dashboard container with a same-origin API proxy and offline demo support.
+- Start the dashboard on localhost port 3000 with Docker Compose.
+- Scan all six Linux images and test dashboard routing on AMD64 and ARM64 before publishing to GHCR.
+
 ## [1.5.3] - 2027-01-03
 
 - Redesign the dashboard with responsive navigation, light and dark themes, and clearer traffic charts.

@@ -23,7 +23,7 @@ The dashboard image builds the Vite app with the npm lockfile and serves only th
 
 For live traffic, connect both containers to the same user-defined Docker network. The API must resolve as `app` on port 8080. Nginx forwards `/api`, `/admin`, `/metrics` and `/actuator` to it. Keep credentials on the backend. Use HTTPS before exposing the dashboard outside localhost.
 
-Starting with the next version tag, the dashboard image will be available as `ghcr.io/adnanzargar7890/limitmesh:dashboard-<version>` without the leading `v`. For an unreleased checkout, build and test the image locally from the repository root.
+Starting with v1.5.4, pull the dashboard image as `ghcr.io/adnanzargar7890/limitmesh:dashboard-<version>` without the leading `v`. For an unreleased checkout, build and test the image locally from the repository root.
 
 ```bash
 docker build -t limitmesh:dashboard-local examples/web-dashboard

@@ -4,7 +4,7 @@ Install from this checkout. Each client submits a key, token cost and API creden
 
 | Runtime | Installation from the repository root | Call |
 | --- | --- | --- |
-| Java 21 | `./mvnw -f sdk/java/pom.xml install`, then depend on `dev.limitmesh:limitmesh-client:1.5.3` | `new dev.limitmesh.client.LimitMesh(URI.create(url), secret).check("exports", 1)` |
+| Java 21 | `./mvnw -f sdk/java/pom.xml install`, then depend on `dev.limitmesh:limitmesh-client:1.5.4` | `new dev.limitmesh.client.LimitMesh(URI.create(url), secret).check("exports", 1)` |
 | Python 3.9+ | `python -m pip install ./sdk/python` | `from limitmesh import LimitMesh` then `LimitMesh(url, secret).check("exports", 1)` |
 | Node.js 18+ | `npm install ./sdk/node` | `import { LimitMesh } from "@limitmesh/client"` then `await new LimitMesh(url, secret).check("exports", 1)` |
 | Go 1.22+ | Add `replace github.com/AdnanZargar7890/LimitMesh/sdk/go => /absolute/path/to/sdk/go` to your app's go.mod, import the module and run `go mod tidy` | `allowed, err := (limitmesh.Client{URL: url, APIKey: secret}).Check(ctx, "exports", 1)` |
