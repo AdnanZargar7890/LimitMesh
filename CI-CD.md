@@ -9,7 +9,8 @@
 | Maven and dashboard Snyk scans | Trusted | Yes | Yes | Yes | Yes |
 | API explorer npm audit and Snyk scan | Trusted | Yes | Yes | Yes | Yes |
 | OWASP Dependency Check | No | No | No | Required | No |
-| Docker builds and Trivy for AMD64 and ARM64 | Yes | Yes | Yes | Yes | Yes |
+| API and dashboard builds and Trivy for AMD64 and ARM64 | Yes | Yes | Yes | Yes | Yes |
+| Standalone Java runtime builds and Trivy for AMD64 and ARM64 | No | No | No | Yes | No |
 | Gatling basic | No | Yes | No | Yes | Yes |
 | Gatling stress | No | No | No | Yes | Yes |
 | Aggregate quality gate | Yes | Yes | Yes | Yes | Yes |
@@ -22,11 +23,12 @@
 - Snyk tests the Maven and dashboard manifests at low severity. Each step preserves its outcome so both reports can be archived. Missing credentials, failed scans and findings fail the final Snyk step. Fork and Dependabot PRs run without repository secrets and skip Snyk and Codecov upload. The push after merge must pass Snyk.
 - [Image validation](.github/workflows/runtime-image.yml) builds native images and scans the exported archives. Trivy blocks fixable vulnerabilities at all severities, including unknown. The existing policy excludes issues with no available fix. Each image has a separate SARIF report. Trusted pushes also upload to GitHub code scanning.
 - The aggregate gate checks every expected job result, including skipped or cancelled required jobs. To enforce this on merges, require **Quality Gate** in the repository ruleset. This workflow does not edit repository settings.
-- Only version tag pushes can publish. Use a tag such as v1.5.1. Release runs additionally build and scan the standalone Java runtime for both architectures. The publication job downloads the scanned archives from the same run, verifies artifact digests through the pinned download action, and publishes without rebuilding. No separate runtime publishing job can race the gate.
+- Each dashboard candidate must also pass the [container smoke test](scripts/test-dashboard-image.sh). It checks the read-only non-root server, built assets, browser routes and API proxy against a disposable test server.
+- Only version tag pushes can publish. The publication job downloads all six scanned archives from the same run and publishes without rebuilding. It verifies both Linux architectures for each manifest. The GHCR package uses tags `<version>` for the API, `runtime-<commit>` for the Java runtime and `dashboard-<version>` for the dashboard. Stable releases also update the API and dashboard major.minor aliases.
 
 ## Running and investigating checks
 
-Use **Actions → CI/CD Pipeline → Run workflow** for on-demand validation. Both performance scenarios are enabled by default. Select the OWASP option for a full manual check. Manual runs build and scan both the application and standalone runtime on both architectures without publishing. Every release tag requires OWASP independently of manual options. A skipped scan, scanner failure, missing report or finding at CVSS 7 or higher blocks publication.
+Use **Actions → CI/CD Pipeline → Run workflow** for on-demand validation. Both performance scenarios are enabled by default. Select the OWASP option for a full manual check. Manual runs build and scan the application, standalone runtime and dashboard on both architectures without publishing. Every release tag requires OWASP independently of manual options. A skipped scan, scanner failure, missing report or finding at CVSS 7 or higher blocks publication.
 
 Maven installs a pinned Node and npm toolchain under the build directory and packages the local Scalar browser distribution using the lockfile in `tools/swagger-ui`. Only the assembled assets are packaged. The OWASP scan includes the generated JavaScript and its npm manifest and lockfile alongside the Maven dependencies.
 

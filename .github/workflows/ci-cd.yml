@@ -429,7 +429,7 @@ jobs:
           image="ghcr.io/${GITHUB_REPOSITORY,,}"
           version=${GITHUB_REF_NAME#v}
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.-]+)?$ ]]
-          for flavor in app runtime; do
+          for flavor in app runtime dashboard; do
             refs=()
             for arch in amd64 arm64; do
               docker load -i "candidates/candidate-$flavor-$arch-$GITHUB_RUN_ID/image.tar"
@@ -440,6 +440,9 @@ jobs:
             done
             if [[ "$flavor" == runtime ]]; then
               tags=(-t "$image:runtime-$GITHUB_SHA")
+            elif [[ "$flavor" == dashboard ]]; then
+              tags=(-t "$image:dashboard-$version")
+              if [[ "$version" != *-* ]]; then tags+=(-t "$image:dashboard-${version%.*}"); fi
             else
               tags=(-t "$image:$version")
               if [[ "$version" != *-* ]]; then tags+=(-t "$image:${version%.*}"); fi
@@ -447,12 +450,12 @@ jobs:
             docker buildx imagetools create "${tags[@]}" "${refs[@]}"
           done
 
-      - name: Verify published application and runtime manifests
+      - name: Verify published application, runtime and dashboard manifests
         shell: bash
         run: |
           set -euo pipefail
           image="ghcr.io/${GITHUB_REPOSITORY,,}"
-          for tag in "${GITHUB_REF_NAME#v}" "runtime-$GITHUB_SHA"; do
+          for tag in "${GITHUB_REF_NAME#v}" "runtime-$GITHUB_SHA" "dashboard-${GITHUB_REF_NAME#v}"; do
             ref="$image:$tag"
             docker buildx imagetools inspect --raw "$ref" > "$RUNNER_TEMP/$tag.json"
             jq -e '[.manifests[] | select(.platform.os == "linux") | .platform.architecture] |

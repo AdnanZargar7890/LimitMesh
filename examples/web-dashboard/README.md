@@ -1,5 +1,9 @@
 # LimitMesh dashboard
 
+## Docker
+
+From the repository root run `docker compose up --build dashboard` and open [the containerized dashboard](http://127.0.0.1:3000). For the full stack, set `LIMITMESH_ADMIN_PASSWORD` in your shell and run `docker compose up --build`. Only the API receives this variable. The browser uses same-origin requests. See the [Docker guide](../../DOCKER.md) for networking and image tags.
+
 ## Classroom demo
 
 From this directory run `npm ci` and `npm run dev -- --host 127.0.0.1`. Open [the dashboard](http://127.0.0.1:5173). The signed-out overview and **Algorithms** work without the API.

@@ -43,6 +43,18 @@ services:
       - rate-limiter-network
     restart: unless-stopped
 
+  dashboard:
+    build: ./examples/web-dashboard
+    ports:
+      - "127.0.0.1:3000:8080"
+    read_only: true
+    cap_drop: [ALL]
+    tmpfs:
+      - /tmp
+    networks:
+      - rate-limiter-network
+    restart: unless-stopped
+
 volumes:
   redis-data:
     driver: local

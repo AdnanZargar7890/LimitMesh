@@ -11,19 +11,24 @@ This guide explains how to run the LimitMesh application using Docker.
 
 ### 1. Using Docker Compose (Recommended)
 
-Start the entire stack (application + Redis):
+Start the dashboard, API and Redis from the repository root. Set `LIMITMESH_ADMIN_PASSWORD` in your environment before startup if you need live administration.
 
 ```bash
-docker compose up
+docker compose up --build
 ```
 
-This will:
-- Start a Redis container with persistence
-- Build and start the application container
-- Configure networking between services
-- Set up health checks for both services
+Open [the dashboard](http://127.0.0.1:3000) or [check API health](http://localhost:8080/actuator/health). Use `docker compose up --build dashboard` for a standalone offline demo.
 
-The application will be available at `http://localhost:8080`
+The dashboard image builds the Vite app with the npm lockfile and serves only the production assets from non-root Nginx on port 8080. The UI health check works independently of the API. Compose binds the UI to loopback, drops Linux capabilities and mounts a writable temporary directory on a read-only filesystem.
+
+For live traffic, connect both containers to the same user-defined Docker network. The API must resolve as `app` on port 8080. Nginx forwards `/api`, `/admin`, `/metrics` and `/actuator` to it. Keep credentials on the backend. Use HTTPS before exposing the dashboard outside localhost.
+
+Starting with the next version tag, the dashboard image will be available as `ghcr.io/adnanzargar7890/limitmesh:dashboard-<version>` without the leading `v`. For an unreleased checkout, build and test the image locally from the repository root.
+
+```bash
+docker build -t limitmesh:dashboard-local examples/web-dashboard
+bash scripts/test-dashboard-image.sh limitmesh:dashboard-local
+```
 
 ### 2. Development Mode
 
