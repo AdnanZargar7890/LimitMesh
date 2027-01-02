@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.2] - 2027-01-02
+
+- Upgrade Kotlin to 2.4.21 and replace the Swagger UI bundles with Scalar at the existing documentation URL.
+- Require OWASP Dependency-Check before release publication and scan the API explorer dependencies.
+- Include both application and runtime images on amd64 and arm64 in manual validation.
+
 ## [1.5.1] - 2026-12-27
 
 - Upgrade OpenTelemetry to 1.67.0 and retain Spring Boot 4.1.4.
