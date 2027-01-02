@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.3] - 2027-01-03
+
+- Redesign the dashboard with responsive navigation, light and dark themes, and clearer traffic charts.
+- Add an offline demo that simulates traffic bursts across six keys without sending API requests.
+- Show live request changes between samples and keep edits when saved configuration loads.
+
 ## [1.5.2] - 2027-01-02
 
 - Update minimatch and its glob matching dependencies in the dashboard lockfile.
