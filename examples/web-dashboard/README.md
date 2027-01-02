@@ -2,7 +2,7 @@
 
 ## Docker
 
-From the repository root run `docker compose up --build dashboard` and open [the containerized dashboard](http://127.0.0.1:3000). For the full stack, set `LIMITMESH_ADMIN_PASSWORD` in your shell and run `docker compose up --build`. Only the API receives this variable. The browser uses same-origin requests. See the [Docker guide](../../DOCKER.md) for networking and image tags.
+From the repository root run `docker compose up -d dashboard` and open [the containerized dashboard](http://127.0.0.1:3000). For the full stack, set `LIMITMESH_ADMIN_PASSWORD` in your shell or the repository root `.env` and run `docker compose up -d --wait`. Only the API receives this variable. Compose uses the published v1.5.4 images. The browser uses same-origin requests. See the [Docker guide](../../DOCKER.md) for networking and image tags.
 
 ## Classroom demo
 

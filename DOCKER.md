@@ -11,13 +11,20 @@ This guide explains how to run the LimitMesh application using Docker.
 
 ### 1. Using Docker Compose (Recommended)
 
-Start the dashboard, API and Redis from the repository root. Set `LIMITMESH_ADMIN_PASSWORD` in your environment before startup if you need live administration.
+Compose runs the published `1.5.4` API and `dashboard-1.5.4` frontend from GHCR with `redis:8-alpine`. The Java runtime is already included in the API image. Set `LIMITMESH_ADMIN_PASSWORD` in your shell or the Git-ignored repository root `.env` before startup for live administration. Run these commands from the repository root.
 
 ```bash
-docker compose up --build
+docker compose pull
+docker compose up -d --wait
+docker compose ps
+docker compose exec -T redis redis-cli ping
 ```
 
-Open [the dashboard](http://127.0.0.1:3000) or [check API health](http://localhost:8080/actuator/health). Use `docker compose up --build dashboard` for a standalone offline demo.
+Open [the dashboard](http://127.0.0.1:3000) and select **Sign in** for live data. Check health [directly](http://127.0.0.1:8080/actuator/health) and [through the dashboard](http://127.0.0.1:3000/actuator/health). All published ports bind to loopback. Use `docker compose up -d dashboard` for a standalone offline demo.
+
+If local rate checks return HTTP 403, Docker Desktop may be forwarding loopback traffic from its bridge gateway. Inspect the address with `docker inspect limitmesh-app --format '{{range .NetworkSettings.Networks}}{{.Gateway}}{{end}}'`. For example, if the gateway is `172.18.0.1`, add `LIMITMESH_LOCAL_IPS=127.0.0.1,::1,172.18.0.1` to the root `.env` and run `docker compose up -d --wait` again. Recheck the gateway if you recreate the network.
+
+Use `docker compose stop` to stop the stack while keeping the network and Redis volume. Run `docker compose up -d --wait` to resume.
 
 The dashboard image builds the Vite app with the npm lockfile and serves only the production assets from non-root Nginx on port 8080. The UI health check works independently of the API. Compose binds the UI to loopback, drops Linux capabilities and mounts a writable temporary directory on a read-only filesystem.
 
@@ -42,16 +49,12 @@ docker compose up redis -d
 ./mvnw spring-boot:run -Dspring-boot.run.arguments=--spring.data.redis.host=localhost
 ```
 
-### 3. Production Deployment
+### 3. Local API build
 
-For production, you can use the pre-built Docker image:
+For development, build the API separately. The default Compose stack continues to use the published images.
 
 ```bash
-# Build the application image
-docker build -t limitmesh:latest .
-
-# Start with docker-compose
-docker compose up -d
+docker build -t limitmesh:api-local .
 ```
 
 ## Configuration
@@ -193,8 +196,8 @@ The Dockerfile uses a multi-stage build:
    # Option 2: Use Docker build with network mode
    docker build --network=host -t limitmesh:latest .
    
-   # Option 3: Use Docker Compose which handles networking
-   docker compose build
+   # Option 3: Pull and run the released images
+   docker compose up -d --wait
    ```
    
    This is common in restricted network environments where Maven repositories might be blocked during the Docker build process.
